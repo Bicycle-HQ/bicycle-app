@@ -16,7 +16,15 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "6.1.1",
-    "vite": "8.2.2",
+    "vite": "8.4.4",
     "vite-plugin-singlefile": "2.3.3"
+  },
+  "overrides": {
+    "lodash-es": "^4.18.0",
+    "nanoid@^3": "^3.3.18",
+    "nanoid@^5": "^5.1.16",
+    "katex": "^0.18.2",
+    "dompurify": "^3.5.0",
+    "nanoid@^4": "^5.1.16"
   }
 }

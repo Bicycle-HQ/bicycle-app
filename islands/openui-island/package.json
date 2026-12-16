@@ -13,7 +13,7 @@
     "@openuidev/lang-core": "1.0.1",
     "@openuidev/react-lang": "1.0.1",
     "@openuidev/react-ui": "0.18.1",
-    "katex": "0.16.47",
+    "katex": "0.18.2",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "zod": "3.25.76",
@@ -21,7 +21,11 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "6.1.1",
-    "vite": "8.2.2",
+    "vite": "8.4.4",
     "vite-plugin-singlefile": "2.3.3"
+  },
+  "overrides": {
+    "zod@^4": "^4.6.6",
+    "katex": "$katex"
   }
 }
