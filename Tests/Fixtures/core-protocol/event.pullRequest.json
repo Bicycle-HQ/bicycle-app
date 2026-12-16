@@ -1,0 +1,54 @@
+{
+  "body" : {
+    "boardID" : "6B1F4E2A-0C3D-4E5F-8A9B-1C2D3E4F5A6B",
+    "pr" : {
+      "additions" : 3,
+      "author" : "alice",
+      "baseRef" : "main",
+      "body" : "Retries the handshake once.",
+      "commits" : [
+        {
+          "author" : "alice",
+          "sha" : "0123456789abcdef0123456789abcdef01234567",
+          "subject" : "Retry the handshake once"
+        }
+      ],
+      "deletions" : 1,
+      "diff" : "diff --git a/src/net.ts b/src/net.ts\nindex 1111111..2222222 100644\n--- a/src/net.ts\n+++ b/src/net.ts\n@@ -1,3 +1,5 @@\n export function open() {\n-  return connect();\n+  const first = connect();\n+  if (first.ok) return first;\n+  return connect();\n }\n",
+      "diffHash" : "sha256:5f2c",
+      "files" : 2,
+      "headRef" : "retry-handshake",
+      "headSHA" : "89abcdef0123456789abcdef0123456789abcdef",
+      "host" : "github",
+      "issueComments" : [
+        {
+          "author" : "bob",
+          "text" : "Looks good to me."
+        }
+      ],
+      "number" : 42,
+      "omitted" : [
+        {
+          "additions" : 0,
+          "deletions" : 0,
+          "path" : "assets/logo.png"
+        }
+      ],
+      "owner" : "acme",
+      "repo" : "net",
+      "reviewComments" : [
+        {
+          "author" : "bob",
+          "path" : "src/net.ts",
+          "text" : "Why only once?"
+        }
+      ],
+      "state" : "open",
+      "title" : "Retry the handshake once",
+      "truncated" : true,
+      "url" : "https://github.com/acme/net/pull/42"
+    }
+  },
+  "type" : "pullRequest",
+  "v" : 1
+}

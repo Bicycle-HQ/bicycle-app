@@ -1,0 +1,10 @@
+{
+  "body" : {
+    "boardID" : "6B1F4E2A-0C3D-4E5F-8A9B-1C2D3E4F5A6B",
+    "islandID" : "island-1",
+    "minimized" : true,
+    "op" : "setMinimized"
+  },
+  "type" : "board",
+  "v" : 1
+}

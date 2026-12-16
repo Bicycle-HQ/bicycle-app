@@ -1,0 +1,1 @@
+While you worked, the person asked these questions about the same change. The quick overview could not answer them. Answer each one from what you found, with the evidence: the file and line, the ticket or the checkpoint. Say which answer you could not prove. Number the answers as the questions are numbered.

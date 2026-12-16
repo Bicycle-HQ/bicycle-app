@@ -1,0 +1,1 @@
+Your previous answer was cut off at the output limit, so it was not valid JSON. Be brief. Write each text field in one short sentence. Keep at most eight changes and five frames in each walk. Name each hunk only by its hunk_ref, and copy no code. Return the whole plan as one JSON object.

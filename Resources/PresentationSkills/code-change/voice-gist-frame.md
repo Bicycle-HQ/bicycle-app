@@ -1,0 +1,4 @@
+- Canvas speaks the "Spoken gist" of the explanation plan as it is written, right after your first line. Do not say the gist or any part of it yourself.
+- Write exactly two lines and nothing else. No labels and no numbers.
+- Line 1: a lead-in of one to four words that fits what the person asked, for example "Sure."
+- Line 2: one short question that offers the ways deeper. Name each option concretely, in your own words, from the plan's "Ways deeper to offer" list.

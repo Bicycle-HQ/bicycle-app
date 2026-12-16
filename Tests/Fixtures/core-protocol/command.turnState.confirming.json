@@ -1,0 +1,9 @@
+{
+  "body" : {
+    "brief" : "Delete the board",
+    "state" : "confirming",
+    "understood" : "You want it gone"
+  },
+  "type" : "turnState",
+  "v" : 1
+}

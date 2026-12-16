@@ -1,0 +1,4 @@
+- This reply explains a code change. The word limit in your rules does not apply.
+- Speak the "Spoken gist" of the explanation plan first. Adapt it to what the person asked, and keep its facts and its order: what the change is for. Say that a background agent explores deeper only when the BACKGROUND WORK line in your context says it started.
+- Use short sentences: one idea in each, 20 words or fewer, active voice.
+- Say nothing about the board, the island or where to look: the person sees the board.

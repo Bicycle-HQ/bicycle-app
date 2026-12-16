@@ -1,0 +1,67 @@
+{
+  "board": {
+    "id": "B0A4D000-0000-4000-8000-00000000000B",
+    "title": "How TCP connects",
+    "revision": 4,
+    "updated_at": "2026-11-18T10:04:05.120000+00:00",
+    "snapshot": {
+      "boardID": "B0A4D000-0000-4000-8000-00000000000B",
+      "cloudLedgerSeq": 2,
+      "cloudRevision": 3,
+      "format": 1,
+      "objects": [
+        {
+          "author": "model",
+          "height": 360,
+          "id": "island-handshake",
+          "islandType": "openui",
+          "kind": "island",
+          "label": "TCP handshake",
+          "minimized": false,
+          "revision": 2,
+          "width": 480,
+          "x": 120,
+          "y": 80
+        },
+        {
+          "author": "user",
+          "height": 40,
+          "id": "note-1",
+          "kind": "note",
+          "label": "SYN first",
+          "revision": 1,
+          "width": 160,
+          "x": 640,
+          "y": 80
+        }
+      ],
+      "revision": 4,
+      "title": "How TCP connects",
+      "titledByPerson": false,
+      "updatedAt": "2026-11-18T10:04:05.120Z"
+    }
+  },
+  "ledger": [
+    {
+      "at": 1794996000000,
+      "boardID": "B0A4D000-0000-4000-8000-00000000000B",
+      "id": 1,
+      "kind": { "spokenUserTurn": { "id": "5B0C1E00-0000-4000-8000-000000000001", "text": "How does TCP" } },
+      "sessionID": "b0a4d000-0000-4000-8000-00000000000b"
+    },
+    {
+      "at": 1794996005000,
+      "boardID": "B0A4D000-0000-4000-8000-00000000000B",
+      "id": 2,
+      "kind": { "turn": { "islands": ["island-handshake"], "speaker": "canvas", "text": "With a three-way handshake: SYN, SYN-ACK, ACK." } },
+      "sessionID": "b0a4d000-0000-4000-8000-00000000000b"
+    },
+    {
+      "at": 1794996000000,
+      "boardID": "B0A4D000-0000-4000-8000-00000000000B",
+      "id": 1,
+      "kind": { "spokenUserTurn": { "id": "5B0C1E00-0000-4000-8000-000000000001", "text": "How does TCP connect?" } },
+      "sessionID": "b0a4d000-0000-4000-8000-00000000000b"
+    }
+  ]
+}

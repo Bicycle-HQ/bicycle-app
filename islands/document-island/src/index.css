@@ -1,0 +1,92 @@
+:root {
+  --doc-bg: #ffffff;
+  --doc-text: #1d1d1f;
+  --doc-muted: #6e6e73;
+  --doc-rule: #d2d2d7;
+  --doc-header-bg: #f5f5f7;
+  --doc-accent: #0a84ff;
+  --doc-accent-soft: rgba(10, 132, 255, 0.35);
+  --doc-mark-border: #0a84ff;
+  --doc-mark-tint: rgba(10, 132, 255, 0.07);
+  --doc-select: rgba(10, 132, 255, 0.18);
+  --doc-button-bg: #ffffff;
+  --doc-strip-bg: #f5f5f7;
+  --pending: #8e8e93;
+}
+:root[data-theme="dark"] {
+  --doc-bg: #1e1e1e;
+  --doc-text: #f5f5f7;
+  --doc-muted: #a1a1a6;
+  --doc-rule: #3a3a3c;
+  --doc-header-bg: #2c2c2e;
+  --doc-accent: #0a84ff;
+  --doc-accent-soft: rgba(10, 132, 255, 0.45);
+  --doc-mark-border: #409cff;
+  --doc-mark-tint: rgba(64, 156, 255, 0.12);
+  --doc-select: rgba(64, 156, 255, 0.28);
+  --doc-button-bg: #3a3a3c;
+  --doc-strip-bg: #2c2c2e;
+  --pending: #8e8e93;
+}
+html, body, #root {
+  margin: 0;
+  height: 100%;
+  background: var(--doc-bg);
+  color: var(--doc-text);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+}
+#root { overflow: auto; }
+.doc-editor { outline: none; padding: 16px 20px 16px 30px; min-height: 100%; box-sizing: border-box; }
+.doc-paragraph { margin: 0 0 8px; }
+.doc-h1, .doc-h2, .doc-h3 { margin: 12px 0 6px; line-height: 1.25; }
+.doc-h1 { font-size: 20px; }
+.doc-h2 { font-size: 16px; }
+.doc-h3 { font-size: 14px; }
+.doc-ul, .doc-ol { margin: 0 0 8px; padding-left: 22px; }
+.doc-bold { font-weight: 600; }
+.doc-italic { font-style: italic; }
+.doc-code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+.doc-table { border-collapse: collapse; margin: 0 0 8px; }
+.doc-cell { border: 1px solid var(--doc-rule); padding: 4px 8px; vertical-align: top; }
+.doc-cell-header { background: var(--doc-header-bg); font-weight: 600; }
+.doc-cell .doc-paragraph { margin: 0; }
+.doc-image img { max-width: 100%; display: block; margin: 0 0 8px; }
+.doc-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-bottom: 1px solid var(--doc-rule);
+  background: var(--doc-header-bg); position: sticky; top: 0; z-index: 2;
+}
+.doc-status { flex: 1; color: var(--doc-muted); font-size: 12px; }
+.doc-actions { display: flex; gap: 6px; }
+.doc-action, .doc-undo {
+  font: 12px/1.2 -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--doc-text); background: var(--doc-button-bg);
+  border: 1px solid var(--doc-rule); border-radius: 6px; padding: 3px 10px; cursor: default;
+}
+.doc-action:hover, .doc-undo:hover { border-color: var(--doc-accent); }
+.doc-strip {
+  padding: 4px 12px; font-size: 12px; color: var(--doc-muted);
+  background: var(--doc-strip-bg); border-bottom: 1px solid var(--doc-rule);
+}
+.doc-strip-typing { color: var(--doc-accent); }
+.doc-body { position: relative; }
+.doc-editor.doc-focus { outline: 2px solid var(--doc-accent); outline-offset: -2px; }
+.doc-focus-block { outline: 2px solid var(--doc-accent-soft); outline-offset: 2px; border-radius: 2px; }
+/* A blue left bar and tint drawn with shadows outside the block, so lists
+   and tables keep their own padding. Right padding leaves room for Undo. */
+.doc-marked {
+  background: var(--doc-mark-tint);
+  box-shadow: -8px 0 0 var(--doc-mark-tint), -11px 0 0 var(--doc-mark-border);
+  padding-right: 56px;
+}
+/* The block handle sits in the editor's left gutter, left of the mark bar. */
+.doc-handle {
+  position: absolute; left: 2px; width: 16px; height: 20px; padding: 0; z-index: 1;
+  font: 12px/20px -apple-system, BlinkMacSystemFont, sans-serif; text-align: center;
+  color: var(--doc-muted); background: transparent; border: none; border-radius: 4px; cursor: grab;
+}
+.doc-handle:hover { background: var(--doc-header-bg); color: var(--doc-text); }
+.doc-handle-selected { color: var(--doc-accent); }
+.doc-selected { background: var(--doc-select); border-radius: 3px; box-shadow: 0 0 0 3px var(--doc-select); }
+.doc-undo { position: absolute; right: 12px; padding: 1px 8px; font-size: 11px; z-index: 1; }
+.doc-image-missing { font-size: 12px; color: var(--doc-muted); margin: 0 0 8px; }

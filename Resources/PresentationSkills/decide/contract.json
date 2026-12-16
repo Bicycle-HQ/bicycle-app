@@ -1,0 +1,453 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "bicycle://presentation-skills/decide/contract.json",
+ "title": "Decide plan",
+ "description": "The plan that helps the person pick one of two or three options: one small concrete case walked through each option, ranked criteria with sources, an options by criteria table, what each option gives up, one recommendation and the condition that would change it. Write all text in ASD-STE100 Simplified Technical English: one idea in each sentence, 20 words or fewer in a sentence, active voice, simple tenses, one term for each thing. Never name a model or a provider.",
+ "type": "object",
+ "required": [
+  "spoken_gist",
+  "question",
+  "case",
+  "options",
+  "criteria",
+  "recommendation",
+  "gives_up",
+  "flips_if"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "spoken_gist": {
+   "type": "string",
+   "description": "What the voice says first, in two or three short sentences: the case, the options by letter, and that the criteria come next. No recommendation yet."
+  },
+  "question": {
+   "type": "string",
+   "description": "The decision in one sentence, as a question.",
+   "minLength": 1
+  },
+  "owner": {
+   "type": "string",
+   "description": "Who makes this decision. \"the person\" unless the material names someone else. One owner for each decision."
+  },
+  "case": {
+   "description": "One small concrete case with real numbers. Every option is walked through it before any criterion.",
+   "type": "object",
+   "properties": {
+    "setup": {
+     "type": "string",
+     "description": "The case in one or two sentences, for example \"Alice's app does 5k writes a second, and the budget is $200 a month.\"",
+     "minLength": 1
+    },
+    "numbers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "unit": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "name",
+       "value",
+       "unit"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "setup",
+    "numbers"
+   ],
+   "additionalProperties": false
+  },
+  "options": {
+   "description": "Two or three options, with the ids A, B and C.",
+   "type": "array",
+   "minItems": 2,
+   "maxItems": 3,
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "enum": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     "title": {
+      "type": "string",
+      "description": "A short plain name.",
+      "minLength": 1
+     },
+     "summary": {
+      "type": "string",
+      "description": "What the option is, in one sentence."
+     },
+     "on_case": {
+      "type": "string",
+      "description": "The option walked through the case, with the case's numbers: what happens and what it costs. Two or three sentences.",
+      "minLength": 1
+     },
+     "gives_up": {
+      "type": "string",
+      "description": "What this option gives up, in one sentence.",
+      "minLength": 1
+     },
+     "undo": {
+      "type": "string",
+      "enum": [
+       "easy",
+       "hard"
+      ]
+     },
+     "undo_why": {
+      "type": "string",
+      "description": "Why it is easy or hard to undo, in a few words."
+     },
+     "effort": {
+      "type": "string",
+      "description": "The effort, in a few words."
+     },
+     "experiment": {
+      "type": "string",
+      "description": "A read-only check in the project that would measure this option on the criteria, as an instruction to an agent. Empty when no run can settle it."
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "on_case",
+     "gives_up",
+     "undo"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "criteria": {
+   "description": "Three to six criteria, ranked: rank 1 matters most. Each has a source.",
+   "type": "array",
+   "minItems": 3,
+   "maxItems": 6,
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "c1, c2, ..."
+     },
+     "name": {
+      "type": "string",
+      "description": "The criterion in a few words.",
+      "minLength": 1
+     },
+     "rank": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "why": {
+      "type": "string",
+      "description": "Why it matters in this case, in one sentence."
+     },
+     "source": {
+      "type": "object",
+      "properties": {
+       "kind": {
+        "type": "string",
+        "enum": [
+         "case",
+         "project",
+         "doc",
+         "measured",
+         "general"
+        ]
+       },
+       "ref": {
+        "type": "string",
+        "description": "A file, a doc, a line of the conversation, or empty for general."
+       }
+      },
+      "required": [
+       "kind",
+       "ref"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "rank",
+     "source"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "scores": {
+   "description": "One cell for each option and criterion: the value in the case's terms, and its evidence.",
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "option": {
+      "type": "string",
+      "enum": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     "criterion": {
+      "type": "string"
+     },
+     "value": {
+      "type": "string",
+      "description": "Short, for a table cell: a number with its unit, or a few words."
+     },
+     "evidence": {
+      "type": "string",
+      "description": "Where the value comes from, or \"estimate\"."
+     }
+    },
+    "required": [
+     "option",
+     "criterion",
+     "value"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "recommendation": {
+   "type": "object",
+   "properties": {
+    "option": {
+     "type": "string",
+     "enum": [
+      "A",
+      "B",
+      "C"
+     ]
+    },
+    "why": {
+     "type": "string",
+     "description": "The reason, in one sentence, from the top criteria.",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "option",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "gives_up": {
+   "type": "string",
+   "description": "What the recommended option gives up, in one sentence.",
+   "minLength": 1
+  },
+  "flips_if": {
+   "description": "The condition that would change the recommendation, on one number of the case.",
+   "type": "object",
+   "properties": {
+    "condition": {
+     "type": "string",
+     "description": "The condition in one sentence, for example \"Above 12k writes a second, B wins.\"",
+     "minLength": 1
+    },
+    "variable": {
+     "type": "string",
+     "description": "The number that decides, as named in the case."
+    },
+    "unit": {
+     "type": "string"
+    },
+    "now": {
+     "type": "number",
+     "description": "Its value in the case."
+    },
+    "at": {
+     "type": "number",
+     "description": "The value where the recommendation changes."
+    },
+    "below": {
+     "type": "string",
+     "enum": [
+      "A",
+      "B",
+      "C"
+     ]
+    },
+    "above": {
+     "type": "string",
+     "enum": [
+      "A",
+      "B",
+      "C"
+     ]
+    }
+   },
+   "required": [
+    "condition"
+   ],
+   "additionalProperties": false
+  },
+  "outcome": {
+   "description": "How the person will know the pick was right.",
+   "type": "object",
+   "properties": {
+    "check": {
+     "type": "string"
+    },
+    "by_date": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "check"
+   ],
+   "additionalProperties": false
+  },
+  "runnable": {
+   "type": "boolean",
+   "description": "True when a read-only run in the project can settle at least one criterion. Each option then has an experiment."
+  },
+  "customer_version": {
+   "description": "Only when Bicycle asks for the for-customer layer.",
+   "type": "object",
+   "properties": {
+    "summary": {
+     "type": "string"
+    },
+    "points": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "summary"
+   ],
+   "additionalProperties": false
+  },
+  "questions": {
+   "description": "Three to five questions the person might ask next, each one sentence.",
+   "type": "array",
+   "maxItems": 5,
+   "items": {
+    "type": "string"
+   }
+  },
+  "sources": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "not_verified": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ },
+ "x-bicycle": {
+  "description": "How Bicycle presents this plan. Bicycle reads this block. No model gets it.",
+  "sections": {
+   "case": "The case, walked through each option",
+   "criteria": "What matters, ranked",
+   "compare": "Side by side",
+   "recommendation": "Recommendation",
+   "options": "Pick one",
+   "run": "Experiments",
+   "evidence": "The evidence for each criterion",
+   "for-customer": "For the customer",
+   "questions": "Questions you might ask",
+   "status": "Status"
+  },
+  "phases": {
+   "criteria": [
+    "case",
+    "criteria",
+    "questions"
+   ],
+   "compare": [
+    "case",
+    "compare",
+    "recommendation",
+    "options",
+    "questions"
+   ],
+   "running": [
+    "compare",
+    "run",
+    "options"
+   ],
+   "results": [
+    "compare",
+    "run",
+    "recommendation",
+    "options"
+   ],
+   "picked": [
+    "recommendation",
+    "status"
+   ],
+   "handed_off": [
+    "status"
+   ]
+  },
+  "phase_labels": {
+   "criteria": "Criteria",
+   "compare": "Compare",
+   "running": "Running the options",
+   "results": "Results",
+   "picked": "Picked",
+   "handed_off": "Handed to the agent run"
+  },
+  "decide_layers": [
+   "evidence",
+   "for-customer"
+  ],
+  "experiments": {
+   "read_only": true,
+   "parallel": true,
+   "then": "person-pick"
+  },
+  "flip_view": "whiteboard",
+  "quick_sources": [
+   "board",
+   "kb",
+   "git"
+  ],
+  "decision_log": ".bicycle/decisions.md",
+  "handoff": {
+   "after": "pick",
+   "skill_subject": "work-request",
+   "decisions_by": "person"
+  },
+  "prompts": {
+   "voice": "voice.md",
+   "island": "island.md",
+   "quick_fill": "quick-fill.md",
+   "quick_fill_retry": "quick-fill-retry.md",
+   "quick_fill_not_json": "quick-fill-not-json.md",
+   "refill": "refill.md",
+   "experiment": "experiment.md"
+  },
+  "voice": {
+   "description": "Which plan fields the voice gets, and with which label.",
+   "spoken_gist": "spoken_gist",
+   "spoken_gist_label": "The case and the options (say this first, in your own words)"
+  }
+ }
+}

@@ -1,0 +1,1093 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bicycle://presentation-skills/code-change/contract.json",
+  "title": "Code change explanation plan",
+  "description": "The plan that the research agent returns for one code change. Write all text in ASD-STE100 Simplified Technical English: one idea in each sentence, 20 words or fewer in a sentence, active voice, simple tenses, one term for each thing, and define a term the first time you use it.",
+  "type": "object",
+  "properties": {
+    "eli5": {
+      "description": "The explanation for a newcomer, in two or three short sentences. Say what the system does and what went wrong, as an intuition. Use no file names, type names or function names.",
+      "type": "string",
+      "minLength": 1
+    },
+    "user_experience": {
+      "description": "The change from the chair of a person who uses the software, before any internals. It builds the problem in the listener's mind. Use the words that person uses, not code names.",
+      "type": "object",
+      "properties": {
+        "who": {
+          "description": "The person who uses the software and meets the change, for example \"a person who draws a diagram on the whiteboard\".",
+          "type": "string",
+          "minLength": 1
+        },
+        "before": {
+          "description": "What that person saw and felt before the change, in one or two short sentences. For example: \"Arrow labels piled on top of each other.\"",
+          "type": "string",
+          "minLength": 1
+        },
+        "after": {
+          "description": "What that person sees after the change, in one or two short sentences. For example: \"Each label sits clear on its arrow.\"",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "who",
+        "before",
+        "after"
+      ],
+      "additionalProperties": false
+    },
+    "spoken_gist": {
+      "description": "What the voice says first, in ASD-STE100: the view from 10,000 feet. One or two sentences that say what the change is for. Do not tell what the person saw before and sees now: user_experience tells that, and the voice says it right after the gist. Do not mention a background agent: the voice says that itself, only when one really started. No file names and no lists.",
+      "type": "string",
+      "minLength": 1
+    },
+    "background": {
+      "description": "The system before the change, as a figure and a walk through it. The walk shows the step where the old flow fails.",
+      "type": "object",
+      "properties": {
+        "figure": {
+          "description": "A figure of the system BEFORE the change: its parts and how they connect. Build it from the files, types and functions that the diff changes or calls, and the calls or data between them. Show only parts that existed before the change: a file, type or function that the change adds goes only in before_after.after_figure. Required, never null.",
+          "$ref": "#/$defs/flow"
+        },
+        "walk": {
+          "description": "The figure played as a walk: one frame for each hop of the old flow, in order. Each id must exist in background.figure. Show only steps that existed before the change. One frame shows the step where the old flow fails. Required.",
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/frame"
+          }
+        },
+        "fails_at": {
+          "description": "The number of the walk frame where the old flow fails, from 1. That frame lights the part or the connection where the problem occurs.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "failure": {
+          "description": "What goes wrong at that frame, in one short sentence of 12 words or fewer. For example: \"The two labels overlap here.\"",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "figure",
+        "walk",
+        "fails_at",
+        "failure"
+      ],
+      "additionalProperties": false
+    },
+    "goal": {
+      "description": "The one goal of the change, in one sentence. Say what it does, not what it is called.",
+      "type": "string",
+      "minLength": 1
+    },
+    "before_after": {
+      "description": "One real case that the change affects, before and after, with a walk of the new flow. Required.",
+      "type": "object",
+      "properties": {
+        "case": {
+          "description": "The case, for example one request, one file or one user action.",
+          "type": "string"
+        },
+        "before": {
+          "description": "What happened to the case before the change.",
+          "type": "string"
+        },
+        "after": {
+          "description": "What happens to the case after the change.",
+          "type": "string"
+        },
+        "before_figure": {
+          "description": "Optional. Do not use it: background.figure is the before figure.",
+          "$ref": "#/$defs/flow"
+        },
+        "after_figure": {
+          "description": "The case in the new system, as parts and connections. Use the same node ids as background.figure for the parts that stay. Required.",
+          "$ref": "#/$defs/flow"
+        },
+        "after_walk": {
+          "description": "The after_figure played as a walk: one frame for each hop of the new flow, in order. Each id must exist in after_figure. One frame shows the step that now works. The first caption turns the listener to the new flow: in your own words, it says that this is how it works now, with the change, and then gives the first hop. Required.",
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/frame"
+          }
+        },
+        "solution": {
+          "description": "How the new flow removes the problem, in one or two sentences: what changed and why that fixes it.",
+          "type": "string"
+        },
+        "sequence": {
+          "description": "Optional. Write it only when the change moves work between services, threads or a queue. The new call order in time: the lanes and the calls between them, in order. The island draws it in place of the after_figure. Still write after_figure and after_walk as usual: each participant id is a node id of after_figure, and each message is an edge of after_figure, so after_walk lights the same ids.",
+          "type": "object",
+          "properties": {
+            "participants": {
+              "description": "The services, threads or queues, left to right in the order of the first call.",
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "description": "The id of the same part in after_figure.",
+                    "type": "string"
+                  },
+                  "label": {
+                    "description": "The name of the lane, as the reader sees it.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "label"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "messages": {
+              "description": "The calls or messages of the new flow, in the order they happen.",
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "description": "The participant id that sends.",
+                    "type": "string"
+                  },
+                  "to": {
+                    "description": "The participant id that receives.",
+                    "type": "string"
+                  },
+                  "label": {
+                    "description": "What the call does or carries, in a few words. Say when the sender does not wait, for example \"queued, no wait\".",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "from",
+                  "to",
+                  "label"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "participants",
+            "messages"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "case",
+        "before",
+        "after",
+        "after_figure",
+        "after_walk"
+      ],
+      "additionalProperties": false
+    },
+    "why": {
+      "description": "The cause of the old behaviour, in one or two sentences. Base it on evidence from the change body, its comments or the diff, and name that evidence, for example \"The description says ...\". When a source says why a simpler fix would not work, add that in one more sentence; never invent it. Do not describe the change here.",
+      "type": "string",
+      "minLength": 1
+    },
+    "sources": {
+      "description": "Each source that you read, and what it says. Include searches that found nothing.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "The type of source.",
+            "type": "string",
+            "enum": [
+              "ticket",
+              "entire",
+              "pr",
+              "doc",
+              "meeting",
+              "other"
+            ]
+          },
+          "ref": {
+            "description": "The identifier or the full URL of the source.",
+            "type": "string"
+          },
+          "says": {
+            "description": "What the source says about the change, in one or two sentences. Write 'Nothing found' for an empty search.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "ref",
+          "says"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "changes": {
+      "description": "The changes in causal order. A change comes after each change that it needs.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "A short identifier for the change, unique in this plan, for example c1.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$"
+          },
+          "file": {
+            "description": "The path of the changed file, from the repository root.",
+            "type": "string"
+          },
+          "hunk_ref": {
+            "description": "The ref of one hunk in the diff, as <file>#<n>: n is the place of the hunk in that file, from 1. Copy it from the hunk_ref line above the hunk. Do not copy the hunk text: Bicycle adds the hunk from the diff.",
+            "type": "string",
+            "pattern": "^.+#[1-9][0-9]*$"
+          },
+          "why": {
+            "description": "The reason this hunk must exist, in one sentence: the problem it removes or the need of another change it meets. Do not restate the edit. Good: \"Without this check, a finished task on a board the person left speaks over the board on screen.\" Bad: \"This adds a check for the board ID.\"",
+            "type": "string"
+          },
+          "causes": {
+            "description": "The ids of earlier changes that this change needs. Use an empty list when it needs none.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "file",
+          "hunk_ref",
+          "why",
+          "causes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "findings": {
+      "description": "The risks that the blast-radius method found. Use an empty list only when the method found nothing. Then say in verified what you checked.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "change": {
+            "description": "The id of the change that this finding applies to.",
+            "type": "string"
+          },
+          "file": {
+            "description": "The path of the file where the risk is.",
+            "type": "string"
+          },
+          "line": {
+            "description": "The line number in the new file. Use a line inside the hunk that the change's hunk_ref names.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "severity": {
+            "description": "How much damage the failure causes.",
+            "type": "string",
+            "enum": [
+              "high",
+              "med",
+              "low"
+            ]
+          },
+          "rung": {
+            "description": "The evidence rung. 1 stated, 2 line cited, 3 failure path walked, 4 script ran against the real code, 5 reproduced in the app.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "claim": {
+            "description": "The risk, in one sentence.",
+            "type": "string"
+          },
+          "failure": {
+            "description": "One concrete scenario: who does what, and what goes wrong.",
+            "type": "string"
+          },
+          "fix": {
+            "description": "The smallest change that removes the risk.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "change",
+          "file",
+          "line",
+          "severity",
+          "rung",
+          "claim",
+          "failure",
+          "fix"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "blast_radius": {
+      "description": "What the change can affect. `quick` comes only from the change's own files, the changed symbols in its hunk headers and the change map, with no agent. `unchecked` names what only a check across the whole repository can answer.",
+      "type": "object",
+      "properties": {
+        "quick": {
+          "description": "The areas that the change's own files and changed symbols show, at most six. Use an empty list only for a change that touches nothing outside its own lines.",
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "properties": {
+              "area": {
+                "description": "The part of the system: a screen, a module, a type or a function, by name.",
+                "type": "string"
+              },
+              "effect": {
+                "description": "What the change does to that area, in one short sentence.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "area",
+              "effect"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "unchecked": {
+          "description": "Each question that only a check across the whole repository can answer, as a short phrase: for example callers of a changed function in other files, saved data in the old format, other screens that use the changed part, earlier review threads. Use an empty list only when nothing outside the diff can be affected.",
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "quick",
+        "unchecked"
+      ],
+      "additionalProperties": false
+    },
+    "data_model": {
+      "description": "Optional. Write it only when the change touches a migration or a schema file. One item for each table or entity that the change touches.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entity": {
+            "description": "The table or the entity, by the name the schema uses.",
+            "type": "string"
+          },
+          "keys": {
+            "description": "Its primary key and the foreign keys that matter, for example \"id; order_id refers to orders\".",
+            "type": "string"
+          },
+          "change": {
+            "description": "What the change does to it, in one short sentence, for example \"Adds the column shipped_at.\"",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity",
+          "keys",
+          "change"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "plan_vs_built": {
+      "description": "Optional. Write it only when the change is an agent's work and the material holds the plan or the brief that the agent built it from. The island draws the plan and the build side by side in #plan-vs-built.",
+      "type": "object",
+      "properties": {
+        "plan_source": {
+          "description": "Where the plan comes from, with its place: the brief, a plan file or the agent's message.",
+          "type": "string",
+          "minLength": 1
+        },
+        "plan": {
+          "$ref": "#/$defs/flow"
+        },
+        "built": {
+          "$ref": "#/$defs/flow"
+        },
+        "gap": {
+          "description": "The largest gap between the plan and the build, in one sentence. When the build matches the plan, say so.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "plan_source",
+        "plan",
+        "built",
+        "gap"
+      ],
+      "additionalProperties": false
+    },
+    "measured": {
+      "description": "Optional. Write it only when the material gives measured numbers for the change: a timing, a benchmark or a perf number in the PR body, a review comment or a CI run. Never estimate a number. The island draws them in #measured.",
+      "type": "object",
+      "properties": {
+        "summary": {
+          "description": "What the numbers show, in one sentence with no number in it, for example \"The search now answers before the payment service is called.\" The voice says it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "timing": {
+          "description": "For a change to a request path or to timing: the parts on one clock. `before` is optional; `after` is required.",
+          "type": "object",
+          "properties": {
+            "before": {
+              "$ref": "#/$defs/timeline"
+            },
+            "after": {
+              "$ref": "#/$defs/timeline"
+            }
+          },
+          "required": [
+            "after"
+          ],
+          "additionalProperties": false
+        },
+        "chart": {
+          "$ref": "#/$defs/chart"
+        }
+      },
+      "required": [
+        "summary"
+      ],
+      "additionalProperties": false
+    },
+    "verified": {
+      "description": "Each fact that you proved, with how you proved it.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "not_verified": {
+      "description": "Each fact that you did not prove, and each source that you could not read.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "eli5",
+    "user_experience",
+    "spoken_gist",
+    "background",
+    "goal",
+    "before_after",
+    "why",
+    "changes",
+    "findings",
+    "blast_radius"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "flow": {
+      "description": "A figure of parts and the connections between them.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "description": "What the figure shows.",
+          "type": "string"
+        },
+        "nodes": {
+          "description": "The parts.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "A short identifier for the part.",
+                "type": "string"
+              },
+              "label": {
+                "description": "The name of the part.",
+                "type": "string"
+              },
+              "detail": {
+                "description": "What the part does, in a few words.",
+                "type": "string"
+              },
+              "shape": {
+                "description": "Optional. The flowchart shape: `start` for the first step, `end` for each last step, `decision` for a check (its label is the question), `store` for a place that a step reads or writes, `box` for an action. Give shapes only when the change adds or alters a branch.",
+                "type": "string",
+                "enum": ["start", "end", "decision", "store", "box"]
+              },
+              "change": {
+                "description": "Only in plan_vs_built.built: `same` when the part matches the plan, `changed` when it differs, `added` when the plan does not name it, `removed` when the plan names it and the diff does not have it.",
+                "type": "string",
+                "enum": ["added", "removed", "changed", "same"]
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "edges": {
+          "description": "The connections. Each connection carries one thing.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "description": "The id of the part that sends.",
+                "type": "string"
+              },
+              "to": {
+                "description": "The id of the part that receives.",
+                "type": "string"
+              },
+              "carries": {
+                "description": "What moves on this connection. For an edge out of a decision, the answer that takes it: \"yes\", \"no\" or the value that picks it.",
+                "type": "string"
+              },
+              "change": {
+                "description": "Only in plan_vs_built.built: `same`, `changed`, `added` or `removed`, as for a part.",
+                "type": "string",
+                "enum": ["added", "removed", "changed", "same"]
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "carries"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "groups": {
+          "description": "Optional. The trust boundaries of a change about security: each group holds the parts that one party controls (`trust`), or the edge of one system (`boundary`).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "description": "The party or the system, for example \"user's browser\" or \"server\".",
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "trust",
+                  "boundary"
+                ]
+              },
+              "nodes": {
+                "description": "The node ids in the group.",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "label",
+              "kind",
+              "nodes"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "title",
+        "nodes",
+        "edges"
+      ],
+      "additionalProperties": false
+    },
+    "timeline": {
+      "type": "object",
+      "description": "Times of the parts of one case on one clock.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "What the timeline shows, in a few words."
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The unit of the shared clock, for example \"ms\", \"s\" or \"min after 09:00\"."
+        },
+        "lanes": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The parts that work, top to bottom: a service, a thread, a worker or a person.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "spans": {
+          "type": "array",
+          "description": "Each piece of work: its lane, its label, and its start and its end on the shared clock.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "lane": {
+                "type": "string",
+                "minLength": 1,
+                "description": "One name of `lanes`."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "start": {
+                "type": ["number", "string"],
+                "description": "A number on the shared clock, or a clock time as the source writes it (\"15:56:37\", an ISO date-time)."
+              },
+              "end": {
+                "type": ["number", "string"],
+                "description": "A number on the shared clock, or a clock time as the source writes it (\"15:56:37\", an ISO date-time). Leave it out for a run that is still running."
+              }
+            },
+            "required": [
+              "lane",
+              "label",
+              "start"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "events": {
+          "type": "array",
+          "description": "Each moment with no length: a deploy, a config change, an alert, a call, a wait or an error.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "lane": {
+                "type": "string",
+                "description": "One name of `lanes`, or \"\" for an event of the whole system."
+              },
+              "at": {
+                "type": ["number", "string"],
+                "description": "A number on the shared clock, or a clock time as the source writes it."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "deploy",
+                  "config",
+                  "alert",
+                  "call",
+                  "wait",
+                  "error",
+                  "neutral"
+                ]
+              }
+            },
+            "required": [
+              "lane",
+              "at",
+              "label",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where the times come from, with its place: the PR body, a review comment, a CI run or a log. Times come only from it. Copy each number exactly. Never invent a number, never fill a gap between two points, and never write an illustrative curve."
+        }
+      },
+      "required": [
+        "unit",
+        "lanes",
+        "spans",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "chart": {
+      "type": "object",
+      "description": "A measured number across an input that varies.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the chart shows, in a few words."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "line",
+            "bar",
+            "scatter",
+            "area"
+          ],
+          "description": "`line` for a number over an ordered input, `bar` for a few named cases side by side, `scatter` for many separate measurements, `area` for a total that builds up."
+        },
+        "x": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "type": "string",
+              "description": "The unit, or \"\" for a count or a name."
+            }
+          },
+          "required": [
+            "label",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        "y": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "type": "string",
+              "description": "The unit, or \"\" for a count or a name."
+            }
+          },
+          "required": [
+            "label",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        "series": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Each named run, with its points.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "points": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": [
+                        "number",
+                        "string"
+                      ],
+                      "description": "A number, or the name of a case on a bar chart."
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "name",
+              "points"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "marks": {
+          "type": "array",
+          "description": "Reference marks that the material gives: a target, a limit or the old value. Leave it empty when the material gives none.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "axis": {
+                "type": "string",
+                "enum": [
+                  "x",
+                  "y"
+                ]
+              },
+              "value": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "label",
+              "axis",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where the numbers come from, with its place: the PR body, a review comment or a CI run. Numbers come only from it. Copy each number exactly. Never invent a number, never fill a gap between two points, and never write an illustrative curve."
+        }
+      },
+      "required": [
+        "kind",
+        "x",
+        "y",
+        "series",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "frame": {
+      "description": "One frame of a walk over a figure. It matches the island's Frame(caption, litNodes, litEdges, readout, carries).",
+      "type": "object",
+      "properties": {
+        "caption": {
+          "description": "What the voice says at this frame: one or two ASD-STE100 sentences, each of 20 words or fewer, about the lit part. Write it in the second person, spoken to the person who uses the software as \"you\": first what you do or hear, or what you meet, in everyday words. Never write \"the person\" or \"the user\" in a caption. Then name the part that acts in plain words, such as the voice, the speaker, the board or the agent. Never put a class, type, file or function name in a caption: those names stay only as node labels on the diagram. Good: \"You switch to board B. The voice does not learn that the board changed.\" Good: \"You ask a question on board A, and the agent starts the look-up.\" Bad: \"VoiceModel sends the line to the speaker.\" Bad: \"Report Delivery sends the answer to Voice Model.\" It names code parts only, and the listener cannot see what they meet.",
+          "type": "string",
+          "minLength": 1
+        },
+        "lit_nodes": {
+          "description": "The ids of the FlowNodes that this frame lights. Each id must exist in the figure.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "lit_edges": {
+          "description": "The edges that this frame lights, each written as \"from>to\" with node ids of the figure.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "carries": {
+          "description": "The thing in flight at this frame, written as data, not as a sentence. Use \"\" when nothing moves.",
+          "type": "string"
+        },
+        "readout": {
+          "description": "Optional. A short value shown beside the caption, for example \"3 of 12 rows\". Use \"\" when there is none.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "caption",
+        "lit_nodes",
+        "lit_edges",
+        "carries"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "x-bicycle": {
+    "description": "How Bicycle presents this plan. Bicycle reads this block. It is not part of the plan, and the research agent does not get it.",
+    "scene": "experience",
+    "deep_runner": "agent",
+    "endings": "generic",
+    "walk": "before-after",
+    "layers": ["source-code"],
+    "quick_sources": ["source"],
+    "steps": "changes",
+    "sections": {
+      "eli5": "The change explained simply, for a newcomer",
+      "experience": "What a person using the software saw before the change, and sees now",
+      "before-after": "Before and after: the walk of the old flow, where it failed, and the walk of the new flow",
+      "why": "Why it was so before",
+      "changes": "What changed: the diffs, one by one",
+      "plan-vs-built": "The plan and the build: what the agent said it would build, and what it built",
+      "data": "The data model: each table the change touches, its keys and what changed",
+      "measured": "What was measured: the timing or the numbers the change gives",
+      "blast-radius": "The blast radius: what the change can affect",
+      "verified": "What was verified and what was not",
+      "map": "The map of the changes: each changed function and the calls between them",
+      "source-code": "The code of the change, from the diff"
+    },
+    "offers": [
+      {
+        "id": "changes",
+        "says": "A walk through the changes, one diff at a time.",
+        "action": "steps",
+        "needs": "changes"
+      },
+      {
+        "id": "map",
+        "says": "The map of the changes: each changed function and the calls between them.",
+        "action": "map"
+      },
+      {
+        "id": "code",
+        "says": "The changed code itself: the hunk that does the work, shown large on the island.",
+        "action": "source_unit"
+      }
+    ],
+    "map": {
+      "section": "map",
+      "data": "change-map",
+      "actions": [
+        "build",
+        "show",
+        "walk"
+      ],
+      "description": "The map is graph data that Bicycle builds from the diff. The section is bound to it: when the person names the map, Bicycle builds it, shows it, or walks it.",
+      "status": {
+        "description": "What the voice is told about the map this turn, by the state of the map. The voice says it in its own words. No status gives a time.",
+        "build": "Bicycle is building the map of the changes. It is not on the board yet.",
+        "quick": "The map of the changes is on the board now, with each changed file and function. The links between the files come later, and fill in on the same map.",
+        "full": "The map of the changes is on the board now, in view.",
+        "walk": "The walk through the map of the changes is starting.",
+        "open_file": "The file of the card in view is opening on the board.",
+        "not_run": "The map could not be shown this turn. Say so in a few words, and offer to build it again from the link."
+      }
+    },
+    "ready": {
+      "description": "Material that Bicycle prepared for the subject and did not show yet. Jev reads each line as a thing the person can ask for. When Jev picks one, Bicycle shows it.",
+      "suffix": "(ready, not shown yet)",
+      "opening": "The opening of the explanation of {subject}: the spoken gist and the explanation island, written ahead. Pick it when the person asks to review, explain or go through {subject}.",
+      "map": "The map of the changes in {subject}: each changed function and the calls between them.",
+      "quick_map": "The map of the changes in {subject}: each changed file and function. The links between the files come later.",
+      "deep_dive": "The deep-dive island of {subject}: what the deep run found."
+    },
+    "first_pass": [
+      "eli5",
+      "experience",
+      "before-after",
+      "why"
+    ],
+    "deep_dive": {
+      "sections": [
+        "questions",
+        "callers",
+        "risks",
+        "verified",
+        "blast-radius"
+      ]
+    },
+    "prompts": {
+      "example": "example.md",
+      "quick_fill": "quick-fill.md",
+      "deep_fill": "deep-fill.md",
+      "voice": "voice.md",
+      "island": "island.md",
+      "island_without_plan": "island-without-plan.md",
+      "deep_dive_island": "deep-dive.md",
+      "queued_question": "queued-question.md",
+      "deep_resume": "deep-resume.md",
+      "voice_island_gist": "voice-island-gist.md",
+      "voice_spoken_gist": "voice-spoken-gist.md",
+      "voice_nudge": "voice-nudge.md",
+      "voice_deeper_check": "voice-deeper-check.md",
+      "quick_fill_retry": "quick-fill-retry.md",
+      "quick_fill_not_json": "quick-fill-not-json.md",
+      "quick_fill_cut_off": "quick-fill-cut-off.md",
+      "done_line": "done-line.md",
+      "deep_brief": "deep-brief.md",
+      "voice_paste_opening": "voice-paste-opening.md",
+      "overview_question": "overview-question.md",
+      "voice_walk_follows": "voice-walk-follows.md",
+      "voice_explanation_feedback": "voice-explanation-feedback.md",
+      "voice_user_scene": "voice-user-scene.md",
+      "voice_gist_frame": "voice-gist-frame.md",
+      "voice_gist_frame_walk": "voice-gist-frame-walk.md",
+      "voice_gist_frame_walk_scene": "voice-gist-frame-walk-scene.md",
+      "voice_ready": "voice-ready.md"
+    },
+    "voice": {
+      "description": "Which plan fields the voice gets, and with which label. A field is a path such as user_experience.who; a | gives a second path when the first is empty.",
+      "spoken_gist": "spoken_gist",
+      "spoken_gist_label": "Spoken gist (speak this first, adapted to what the person asked)",
+      "gist": [
+        { "label": "ELI5", "field": "eli5" },
+        { "label": "The user", "field": "user_experience.who" },
+        { "label": "What the user saw before", "field": "user_experience.before" },
+        { "label": "What the user sees now", "field": "user_experience.after" },
+        { "label": "Goal", "field": "goal" },
+        { "label": "Before", "field": "before_after.before|background.text" },
+        { "label": "Where the old flow failed", "field": "background.failure" },
+        { "label": "Now", "field": "before_after.after" },
+        { "label": "Why it was so before", "field": "why" },
+        { "label": "Largest gap between the agent's plan and its build", "field": "plan_vs_built.gap" },
+        { "label": "What the measured numbers show", "field": "measured.summary" }
+      ],
+      "lists": [
+        { "label": "Data model of the schema diagram (say which tables change and how they relate, in plain words)", "field": "data_model", "name": "entity", "detail": "change", "limit": 8 },
+        { "label": "Quick blast radius", "field": "blast_radius.quick", "name": "area", "detail": "effect", "limit": 6 }
+      ],
+      "scene": [
+        { "label": "The person", "field": "user_experience.who" },
+        { "label": "What the person saw before", "field": "user_experience.before" },
+        { "label": "What the person sees now", "field": "user_experience.after" }
+      ],
+      "walk": {
+        "frames": "background.walk",
+        "caption": "caption",
+        "fails_at": "background.fails_at",
+        "failure": "background.failure",
+        "label": "Walk of the old flow, one line for each frame of the #before-after Before loop"
+      },
+      "after_walk": {
+        "frames": "before_after.after_walk",
+        "caption": "caption",
+        "label": "Walk of the new flow, one line for each frame of the #before-after After loop"
+      },
+      "ways_deeper_label": "Ways deeper to offer after the gist (name each one concretely, in your own words)",
+      "unchecked": "blast_radius.unchecked"
+    },
+    "quick_fill_checks": {
+      "old_flow": {
+        "description": "The old flow must show only parts that existed before the change. Bicycle finds the names that only the diff adds in these fields, and asks again with the problem line.",
+        "fields": ["background.figure", "background.walk"],
+        "text_keys": ["id", "label", "detail", "caption"],
+        "problem": "background (its figure and walk name parts that only the change adds: {names}; the old flow shows only parts that existed before the change)"
+      }
+    },
+    "run": {
+      "description": "How one agent run of this skill goes. The card has this title for the whole run. A resumed session is the next phase on the same card. The run is done when the deep run has answered the queued questions. Then the deep-dive island appears, and the run says one line: the line that the deep-dive prompt writes.",
+      "title": "Deep dive on {subject}",
+      "phases": [
+        "Reading the repository",
+        "Answering your questions"
+      ],
+      "done": "queued_questions_answered",
+      "on_done": {
+        "present": "deep_dive_island"
+      },
+      "speaks": "once_when_done"
+    },
+    "deep_first_fields": [
+      "user_experience",
+      "background"
+    ],
+    "quick_core_fields": [
+      "background",
+      "goal",
+      "changes"
+    ]
+  }
+}

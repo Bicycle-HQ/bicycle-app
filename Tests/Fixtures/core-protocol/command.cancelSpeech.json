@@ -1,0 +1,7 @@
+{
+  "body" : {
+    "owner" : "turn-4"
+  },
+  "type" : "cancelSpeech",
+  "v" : 1
+}

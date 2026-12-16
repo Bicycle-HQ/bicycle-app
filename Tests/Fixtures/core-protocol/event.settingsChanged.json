@@ -1,0 +1,8 @@
+{
+  "body" : {
+    "captions" : true,
+    "voice" : "alba"
+  },
+  "type" : "settingsChanged",
+  "v" : 1
+}

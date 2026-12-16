@@ -1,0 +1,29 @@
+# A hand-run fixture for QuadrantChart and ParetoChart.
+#
+# Two unrelated subjects on purpose: a product backlog placed on effort and
+# impact, and a month of support tickets counted by cause. Neither component
+# knows what a feature or a ticket is.
+#
+# The quadrant points use a 0-100 scale on both axes, so both midpoints default
+# to 50. "Bulk export" and "Audit log" sit close together to show the label
+# nudge. The Pareto values are given out of order; the chart sorts them.
+
+header = CardHeader("Where the next sprint goes", "Eight backlog items, and a month of tickets by cause.")
+
+p1 = Prose("Effort and impact are the team's own 0-100 estimates from planning.", [])
+
+q1 = QuadrantPoint("Saved filters", 22, 78)
+q2 = QuadrantPoint("Dark mode", 35, 40)
+q3 = QuadrantPoint("SSO login", 72, 88)
+q4 = QuadrantPoint("Bulk export", 58, 66)
+q5 = QuadrantPoint("Audit log", 62, 62)
+q6 = QuadrantPoint("Custom themes", 80, 24)
+q7 = QuadrantPoint("Keyboard shortcuts", 15, 30)
+q8 = QuadrantPoint("Offline mode", 92, 70)
+quad = QuadrantChart("Effort", "Impact", ["Quick wins", "Big bets", "Fill-ins", "Money pits"], [q1, q2, q3, q4, q5, q6, q7, q8])
+
+p2 = Prose("Tickets closed in September, grouped by the cause the agent recorded.", [])
+
+pareto = ParetoChart(["Password reset", "Billing question", "Sync failure", "Slow load", "Export error", "Feature request", "Other"], [62, 148, 210, 41, 33, 19, 12], "Cause", "Tickets")
+
+root = Card([header, p1, quad, p2, pareto])

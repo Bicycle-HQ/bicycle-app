@@ -1,0 +1,8 @@
+{
+  "why": "A replay's before/after where the After tab adds the check between mic and barge-in: boxes shift right, none swap order.",
+  "quiet": [
+    { "check": "variants-misaligned" },
+    { "check": "flow-pieces", "figure": "answerAddBefore" },
+    { "check": "flow-pieces", "figure": "answerAddAfter" }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "body" : {
+    "id" : "u-1",
+    "kind" : "reply",
+    "owner" : "turn-4",
+    "text" : "Here is the handshake."
+  },
+  "type" : "speak",
+  "v" : 1
+}

@@ -1,0 +1,4 @@
+# Scratch copies of the tree that are not the code (see entire graph index partial_failures).
+.codex-scratch-wave1/
+# Vendored upstream source, kept for reference and the RunPod image; not Canvas code.
+third_party/nari-qwen3-tts/

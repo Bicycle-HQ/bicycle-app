@@ -1,0 +1,3 @@
+{"type":"system","subtype":"init"}
+{"type":"tool_call","subtype":"started","tool_call":{"readToolCall":{"args":{"path":"src/main.swift"}}}}
+{"type":"result","subtype":"success","session_id":"cursor-chat-fixture-1","result":"{\"spoken\":\"PELICAN\",\"detail\":\"ok\"}","is_error":false}

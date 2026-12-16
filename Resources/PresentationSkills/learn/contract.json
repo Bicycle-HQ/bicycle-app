@@ -1,0 +1,839 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bicycle://presentation-skills/learn/contract.json",
+  "title": "Learn teaching plan",
+  "description": "The plan that teaches one idea from scratch: a tiny drawn example and a walk over it first, then deeper layers when the person asks. Write all text in ASD-STE100 Simplified Technical English: one idea in each sentence, 20 words or fewer in a sentence, active voice, simple tenses, one term for each thing. Define every term and symbol before you use it.",
+  "type": "object",
+  "properties": {
+    "spoken_gist": {
+      "description": "What the voice says first: the scene, its tension and the idea, in at most three or four short plain sentences, each under 20 words. The scene is something the person has already seen or done, where the idea is at work; it must be true (hedge when unsure: \"a site like Instagram\"). The tension says what is hard or strange about it: the obvious way is too slow, breaks, or the obvious guess is wrong. The idea answers the tension in one sentence. Explain no mechanism: the walk does. For example: \"A sign-up page tells you at once that a username is taken. Checking every stored name would be slow. A Bloom filter answers 'definitely free' or 'maybe taken' from a small row of switches.\" No invented story world, no symbols and no lists.",
+      "type": "string",
+      "minLength": 1
+    },
+    "why_care": {
+      "description": "The tension in one short sentence: what is hard about the scene, or why the obvious way fails. The island header shows it. Say the problem, not the mechanism.",
+      "type": "string",
+      "minLength": 1
+    },
+    "example": {
+      "description": "The first pass: one tiny example, drawn, and a walk over it. It is the whole first answer.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "`drawing` when the idea has parts that act on each other (a search, a protocol, a market). `toy` when it has no natural drawing: a toy case with three to five made-up items. `eli5`: an explain-like-I'm-5 picture with the same shape. All three have a figure, a walk and a takeaway.",
+          "type": "string",
+          "enum": [
+            "drawing",
+            "toy",
+            "eli5"
+          ]
+        },
+        "setup": {
+          "description": "The small problem of the example, in one or two sentences. It starts at the example: do not repeat the scene. Name each part by its label, say what each part of the figure is before the walk uses it, and say why each item is there (which ones are added, which are only checked, which one to watch). The parts are the real things the idea handles, with their real names when they have them (usernames alice and bob, not A and B), not an invented story world.",
+          "type": "string",
+          "minLength": 1
+        },
+        "figure": {
+          "description": "The example as a figure: at most six nodes. When the labels are names (graph nodes, actors), they are plain: A, B, C, D, E; Alice and Bob; or the two real parts by name (\"client\", \"server\"). When the items are values that the process compares, choose them so that every step of the walk changes something: they start out of order, and when the process works on each value part by part (a digit, a letter, a field), every value has enough parts for every pass. Never copy a sample value list; for example, a process that compares words letter by letter gets words of one length that differ past the first letter. The everyday picture goes into a node's detail, for example \"B: the post office\".",
+          "$ref": "#/$defs/flow"
+        },
+        "walk": {
+          "description": "One frame for each step, three to seven frames, in order. Include the deciding case: one step where the naive way would fail. Name it in its caption with the real term, and light the parts that caused it. Each id must exist in example.figure. Each readout holds the state after the step, in short words, for example \"queue: B, C · visited: A\".",
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 7,
+          "items": {
+            "$ref": "#/$defs/frame"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "setup",
+        "figure",
+        "walk"
+      ],
+      "additionalProperties": false
+    },
+    "takeaway": {
+      "description": "Back to the scene: the same cause that the walk showed explains the scene, or a second thing the person already knows. Then the real terms mapped from the example, and one sentence the person could say aloud. It does not repeat a caption or describe the scene again in full. For example: \"That is why a sign-up page can say 'free' at once but still asks its server on a 'maybe'. The switches are bits and their positions come from hashes.\"",
+      "type": "string",
+      "minLength": 1
+    },
+    "in_words": {
+      "description": "Layer 1: the idea in plain words, one short paragraph. Point back at the example's labels (\"like A waiting for B's reply\"). No symbols.",
+      "type": "string"
+    },
+    "definition": {
+      "description": "Layer 2: the idea in one or two plain sentences. Define each symbol or term that it uses in `terms`.",
+      "type": "string",
+      "minLength": 1
+    },
+    "terms": {
+      "description": "Each term and symbol that the plan uses, defined once, in the order of first use.",
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "$ref": "#/$defs/term"
+      }
+    },
+    "formal": {
+      "description": "Layer 3: the math or the pseudocode. Every symbol is in `symbols` before the text uses it. Use the example's labels and numbers where they fit.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "math",
+            "pseudocode"
+          ]
+        },
+        "symbols": {
+          "description": "Each symbol of the text and what it means, in the order of first use.",
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/term"
+          }
+        },
+        "text": {
+          "description": "The formula in LaTeX (kind `math`; the island draws it as math), or the pseudocode.",
+          "type": "string",
+          "minLength": 1
+        },
+        "plain": {
+          "description": "Kind `math`: one sentence in everyday words that says what the formula means, with no symbols. The voice says this sentence; it never reads the formula.",
+          "type": "string"
+        },
+        "derivation": {
+          "description": "The example's own numbers put into the formula, step by step, in a few sentences: where each number comes from and what it gives.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "symbols",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "mistakes": {
+      "description": "Layer 4: what people often get wrong, and the edge cases. The obvious way that breaks is one of them.",
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "properties": {
+          "mistake": {
+            "description": "The mistake, in one sentence.",
+            "type": "string"
+          },
+          "instead": {
+            "description": "What to do instead, and why, in one sentence.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mistake",
+          "instead"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "your_world": {
+      "description": "Where the idea shows up in the person's work, or the decision it helps them make. Use the board and the chat. Any layer can add it.",
+      "type": "string"
+    },
+    "your_numbers": {
+      "description": "Optional. Write it only when the person gives their own numbers: measurements, a table or a log with times. Never for a made-up example. Write `chart` for one number across an input that varies, or `timeline` for times of parts on one clock. The island draws it in #your-world.",
+      "type": "object",
+      "properties": {
+        "summary": {
+          "description": "What the person's numbers show about the idea, in one sentence with no number in it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "chart": {
+          "$ref": "#/$defs/chart"
+        },
+        "timeline": {
+          "$ref": "#/$defs/timeline"
+        }
+      },
+      "required": [
+        "summary"
+      ],
+      "additionalProperties": false
+    },
+    "check": {
+      "description": "One question the person can try. Write it only when the person asks for a test.",
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string"
+        },
+        "choices": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "type": "string"
+          }
+        },
+        "answer": {
+          "description": "The text of the right choice.",
+          "type": "string"
+        },
+        "why": {
+          "description": "Why it is right, in one sentence.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question",
+        "choices",
+        "answer",
+        "why"
+      ],
+      "additionalProperties": false
+    },
+    "sources": {
+      "description": "Each outside source that you read, and what it says. General knowledge needs no source.",
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "web",
+              "doc",
+              "paper",
+              "board",
+              "chat",
+              "other"
+            ]
+          },
+          "ref": {
+            "description": "The URL, path or name of the source.",
+            "type": "string"
+          },
+          "says": {
+            "description": "What the source says, in one sentence.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "ref",
+          "says"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "not_verified": {
+      "description": "Each fact that you are not sure of.",
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "string"
+      }
+    },
+    "questions": {
+      "description": "Questions the person might ask next about this idea, three to five. Each one leads to a deeper layer of the same island. Written from this idea and its example, never generic.",
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "description": "The question, as the person would say it aloud, in 15 words or fewer. It names a real part of the idea or the example.",
+            "type": "string",
+            "minLength": 1
+          },
+          "layer": {
+            "description": "The layer that answers it: `why`, `code`, `mistakes`, `definition` or `math`.",
+            "type": "string",
+            "enum": [
+              "why",
+              "definition",
+              "math",
+              "code",
+              "mistakes"
+            ]
+          }
+        },
+        "required": [
+          "question",
+          "layer"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "spoken_gist",
+    "why_care",
+    "example",
+    "takeaway"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "term": {
+      "type": "object",
+      "properties": {
+        "term": {
+          "description": "The term or symbol, for example \"p\" or \"queue\".",
+          "type": "string"
+        },
+        "meaning": {
+          "description": "What it means, in one plain sentence.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "term",
+        "meaning"
+      ],
+      "additionalProperties": false
+    },
+    "flow": {
+      "description": "A figure of parts and the connections between them.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              },
+              "shape": {
+                "description": "Optional. The flowchart shape, only when the idea is a procedure that branches on a check: `start` for the first step, `end` for each last step, `decision` for a check (its label is the question), `store` for a place that a step reads or writes, `box` for an action.",
+                "type": "string",
+                "enum": [
+                  "start",
+                  "end",
+                  "decision",
+                  "store",
+                  "box"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "carries": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "carries"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "title",
+        "nodes",
+        "edges"
+      ],
+      "additionalProperties": false
+    },
+    "frame": {
+      "description": "One step of a walk. It matches the island's Frame(caption, litNodes, litEdges, readout, carries).",
+      "type": "object",
+      "properties": {
+        "caption": {
+          "description": "Spoken as the frame lights. What happens to the one item at this step and why, in one or two short spoken sentences, with the example's own names and numbers. A check is said as a question and its answer as the consequence. Never an \"X: value\" pair. Use only defined terms.",
+          "type": "string",
+          "minLength": 1
+        },
+        "lit_nodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "lit_edges": {
+          "description": "Each edge as \"from>to\".",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "readout": {
+          "description": "The state after this step, as data. For example \"queue: B, C · visited: A\".",
+          "type": "string"
+        },
+        "carries": {
+          "description": "The thing in flight, as data. Use \"\" when nothing moves.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "caption",
+        "lit_nodes",
+        "lit_edges",
+        "readout",
+        "carries"
+      ],
+      "additionalProperties": false
+    },
+    "timeline": {
+      "type": "object",
+      "description": "The person's own times on one clock.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "What the timeline shows, in a few words."
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The unit of the shared clock, for example \"ms\", \"s\" or \"min after 09:00\"."
+        },
+        "lanes": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The parts that work, top to bottom: a service, a thread, a worker or a person.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "spans": {
+          "type": "array",
+          "description": "Each piece of work: its lane, its label, and its start and its end on the shared clock.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "lane": {
+                "type": "string",
+                "minLength": 1,
+                "description": "One name of `lanes`."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "start": {
+                "type": "number"
+              },
+              "end": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "lane",
+              "label",
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "events": {
+          "type": "array",
+          "description": "Each moment with no length: a deploy, a config change, an alert, a call, a wait or an error.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "lane": {
+                "type": "string",
+                "description": "One name of `lanes`, or \"\" for an event of the whole system."
+              },
+              "at": {
+                "type": "number"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "deploy",
+                  "config",
+                  "alert",
+                  "call",
+                  "wait",
+                  "error",
+                  "neutral"
+                ]
+              }
+            },
+            "required": [
+              "lane",
+              "at",
+              "label",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where the person gave the numbers: their words in the chat, a table they pasted, or a run result on the board. Numbers come only from it. Copy each number exactly. Never invent a number, never fill a gap between two points, and never write an illustrative curve."
+        }
+      },
+      "required": [
+        "unit",
+        "lanes",
+        "spans",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "chart": {
+      "type": "object",
+      "description": "The person's own numbers across an input that varies.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the chart shows, in a few words."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "line",
+            "bar",
+            "scatter",
+            "area"
+          ],
+          "description": "`line` for a number over an ordered input, `bar` for a few named cases side by side, `scatter` for many separate measurements, `area` for a total that builds up."
+        },
+        "x": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "type": "string",
+              "description": "The unit, or \"\" for a count or a name."
+            }
+          },
+          "required": [
+            "label",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        "y": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "type": "string",
+              "description": "The unit, or \"\" for a count or a name."
+            }
+          },
+          "required": [
+            "label",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        "series": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Each named run, with its points.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "points": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": [
+                        "number",
+                        "string"
+                      ],
+                      "description": "A number, or the name of a case on a bar chart."
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "name",
+              "points"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "marks": {
+          "type": "array",
+          "description": "Reference marks that the material gives: a target, a limit or the old value. Leave it empty when the material gives none.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "axis": {
+                "type": "string",
+                "enum": [
+                  "x",
+                  "y"
+                ]
+              },
+              "value": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "label",
+              "axis",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where the person gave the numbers: their words in the chat, a table they pasted, or a run result on the board. Numbers come only from it. Copy each number exactly. Never invent a number, never fill a gap between two points, and never write an illustrative curve."
+        }
+      },
+      "required": [
+        "kind",
+        "x",
+        "y",
+        "series",
+        "source"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "x-bicycle": {
+    "description": "How Bicycle presents this plan. Bicycle reads this block. No model gets it.",
+    "walk": "example",
+    "sections": {
+      "example": "The example, drawn and walked",
+      "in-words": "The idea in words",
+      "definition": "The definition and its terms",
+      "formal": "The math",
+      "mistakes": "Common mistakes and edge cases",
+      "your-world": "Where it shows up in your work",
+      "check": "A question to try",
+      "questions": "Questions you might ask"
+    },
+    "fields": {
+      "why_care": "example",
+      "example": "example",
+      "takeaway": "example",
+      "in_words": "in-words",
+      "definition": "definition",
+      "terms": "definition",
+      "formal": "formal",
+      "mistakes": "mistakes",
+      "your_world": "your-world",
+      "check": "check",
+      "questions": "questions",
+      "your_numbers": "your-world"
+    },
+    "quick_sources": [
+      "none"
+    ],
+    "deep_target": "same-island",
+    "milestones": {
+      "formal": "The math is ready. Say in one line what the formula gives, and offer to go through it."
+    },
+    "offers": [
+      {
+        "id": "in-words",
+        "says": "The idea in plain words, pointing back at the example.",
+        "action": "section",
+        "section": "in-words"
+      },
+      {
+        "id": "definition",
+        "says": "The definition, with each term defined.",
+        "action": "section",
+        "section": "definition"
+      },
+      {
+        "id": "math",
+        "says": "The math: the proof, the formula or the derivation, and the cost, with every symbol defined.",
+        "action": "section",
+        "section": "formal"
+      },
+      {
+        "id": "mistakes",
+        "says": "The common mistakes and edge cases.",
+        "action": "section",
+        "section": "mistakes"
+      },
+      {
+        "id": "your-world",
+        "says": "Where the idea shows up in the person's own project. Offer it only when the board is on a project folder and the idea appears there.",
+        "action": "section",
+        "section": "your-world"
+      },
+      {
+        "id": "your-case",
+        "says": "Use the idea on the person's own case, for example their own numbers. Offer it only when the conversation or the board gives such a case.",
+        "action": "ask"
+      },
+      {
+        "id": "video",
+        "says": "A short video: the plain version first, then the math.",
+        "action": "video"
+      },
+      {
+        "id": "walk",
+        "says": "The walk of the example again, step by step.",
+        "action": "walk",
+        "needs": "example"
+      }
+    ],
+    "walk_options": [
+      "resume_after_answer",
+      "speak_readouts",
+      "offer_after_walk"
+    ],
+    "first_pass": [
+      "example",
+      "questions"
+    ],
+    "prompts": {
+      "voice": "voice.md",
+      "island": "island.md",
+      "voice_island_gist": "voice-island-gist.md",
+      "voice_spoken_gist": "voice-spoken-gist.md",
+      "voice_nudge": "voice-nudge.md",
+      "voice_walk_follows": "voice-walk-follows.md",
+      "voice_opening": "voice-opening.md",
+      "deep_brief": "deep-brief.md",
+      "voice_deeper_check": "voice-deeper-check.md",
+      "walk_outro": "walk-outro.md"
+    },
+    "voice": {
+      "description": "Which plan fields the voice gets, and with which label.",
+      "spoken_gist": "spoken_gist",
+      "spoken_gist_label": "Spoken gist (say this first, in your own words: the scene, its tension and the idea)",
+      "gist": [
+        {
+          "label": "The example",
+          "field": "example.setup"
+        },
+        {
+          "label": "Takeaway",
+          "field": "takeaway"
+        },
+        {
+          "label": "Why it matters",
+          "field": "why_care"
+        },
+        {
+          "label": "The idea in words",
+          "field": "in_words"
+        },
+        {
+          "label": "Definition",
+          "field": "definition"
+        },
+        {
+          "label": "Where it shows up in the person's work",
+          "field": "your_world"
+        },
+        {
+          "label": "What the person's own numbers show",
+          "field": "your_numbers.summary"
+        }
+      ],
+      "lists": [
+        {
+          "label": "Terms",
+          "field": "terms",
+          "name": "term",
+          "detail": "meaning",
+          "limit": 8
+        },
+        {
+          "label": "Questions on the island (the person picks one)",
+          "field": "questions",
+          "name": "question",
+          "detail": "layer",
+          "limit": 5
+        }
+      ],
+      "walk": {
+        "frames": "example.walk",
+        "caption": "caption",
+        "label": "Walk of the example, one line for each frame of the #example loop"
+      },
+      "ways_deeper_label": "Ways deeper, in layer order (offer the first one not yet on the island; name it concretely, in your own words)"
+    },
+    "run": {
+      "description": "A deep run of this skill fills the same island, one field at a time. The run speaks only its milestones and its done line.",
+      "title": "Learning {subject}",
+      "done": "agent_stops",
+      "speaks": "announcement"
+    },
+    "layers": [
+      "why",
+      "code",
+      "math",
+      "mistakes",
+      "definition"
+    ],
+    "picture": "structure-on-whiteboard",
+    "gist_sentences": 4
+  }
+}

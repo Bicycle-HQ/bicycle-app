@@ -1,0 +1,13 @@
+{
+  "body" : {
+    "action" : {
+      "block" : "b2",
+      "n" : 1,
+      "on" : true,
+      "type" : "click"
+    },
+    "islandID" : "island-1"
+  },
+  "type" : "islandAction",
+  "v" : 1
+}

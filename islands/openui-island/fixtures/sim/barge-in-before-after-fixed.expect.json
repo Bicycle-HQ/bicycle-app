@@ -1,0 +1,11 @@
+{
+  "why": "The copied arrow points at the new Unsure box: one chain per tab, tabs line up; only the earlier diagram's loose box remains.",
+  "fires": [
+    { "check": "flow-pieces", "figure": "answerDiagram" }
+  ],
+  "quiet": [
+    { "check": "flow-pieces", "figure": "proposedPath" },
+    { "check": "repair-borrowed" },
+    { "check": "variants-misaligned" }
+  ]
+}

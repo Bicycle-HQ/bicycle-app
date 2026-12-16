@@ -1,0 +1,8 @@
+{
+  "body" : {
+    "level" : 0.62,
+    "speaking" : true
+  },
+  "type" : "voiceActivity",
+  "v" : 1
+}

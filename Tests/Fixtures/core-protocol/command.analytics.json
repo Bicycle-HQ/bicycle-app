@@ -1,0 +1,12 @@
+{
+  "body" : {
+    "event" : "island_minted",
+    "props" : {
+      "count" : 2,
+      "type" : "openui",
+      "x" : null
+    }
+  },
+  "type" : "analytics",
+  "v" : 1
+}

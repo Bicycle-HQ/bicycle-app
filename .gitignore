@@ -1,0 +1,57 @@
+.build/
+.swiftpm/
+*.xcodeproj
+DerivedData/
+Canvas.app/
+dist/
+.DS_Store
+
+# Credentials. NEVER commit: .env holds a live CLAUDE_CODE_OAUTH_TOKEN.
+.env
+.env.*
+!.env.example
+# scratch build paths used to avoid contention when several agents build at once
+.build-wave1fix/
+.build-smartturn/
+.build-converse-check/
+
+# Locally downloaded models — 8.3MB+, fetched on demand, never committed.
+# BOTH spellings on purpose. `Models/` matches a directory only, so a worktree
+# that SYMLINKS Models at the main checkout slipped past it and got the link
+# committed (2f5ef27). Checking that out over a real Models directory is what
+# broke voice entirely — see docs/session-handover-2026-09-07.md §3.
+Models/
+Models
+
+# Design-canvas working files (artboards re-seeded per session)
+.design/
+
+# Stray objects SwiftPM drops at the repo root during some incremental builds (2026-08-29)
+*.o
+*.d
+*.swiftdeps
+*.swiftdeps~
+
+# LocalVQE build output (VOI-90). Built from the pinned submodule by
+# scripts/build-localvqe.sh; ~40 MB of object files and one dylib.
+third_party/LocalVQE/ggml/build/
+
+# px0 binary fetched by scripts/fetch-assets.sh and shipped in Canvas.app.
+third_party/px0/
+
+# Local API tokens (e.g. CLOUDFLARE_API_TOKEN for infra/aws)
+*.token
+# Railway variables exported for the AWS move (secrets)
+railway.env
+
+# Signing keys: App Store Connect API keys and exported certificates
+*.p8
+*.p12
+
+# Video-gen plugin projects stay local, never committed
+.video-gen/
+
+# Scenario runner recordings (geui#215)
+internal/evals/scenarios/runs/
+.vercel
+internal/evals/tools/.build/

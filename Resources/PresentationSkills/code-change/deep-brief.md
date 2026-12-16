@@ -1,0 +1,1 @@
+Explain the {subject_kind} {subject} ({url}) in full. Return the whole explanation plan of the code-change presentation skill: what the system did before, the step where the old flow failed, the new flow, why, the changes with findings on their diffs, and the full blast radius.

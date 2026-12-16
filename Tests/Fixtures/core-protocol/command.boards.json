@@ -1,0 +1,20 @@
+{
+  "body" : {
+    "boards" : [
+      {
+        "boardID" : "6B1F4E2A-0C3D-4E5F-8A9B-1C2D3E4F5A6B",
+        "islandCount" : 2,
+        "title" : "TCP handshake",
+        "updatedAt" : "2026-11-18T10:04:05.120Z"
+      },
+      {
+        "boardID" : "0F0E0D0C-0B0A-4908-8706-050403020100",
+        "islandCount" : 0,
+        "title" : "",
+        "updatedAt" : "2026-11-17T08:00:00.000Z"
+      }
+    ]
+  },
+  "type" : "boards",
+  "v" : 1
+}

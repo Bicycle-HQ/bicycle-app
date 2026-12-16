@@ -1,0 +1,24 @@
+{
+  "body" : {
+    "capabilities" : {
+      "boardSync" : true,
+      "hasAgents" : false,
+      "hasEmbeddings" : false,
+      "hasFolders" : false,
+      "hasLocalModels" : false,
+      "hasSources" : false
+    },
+    "device" : {
+      "id" : "web-3f2a",
+      "name" : "Chrome on Mac"
+    },
+    "settings" : {
+
+    },
+    "skillPacks" : [
+
+    ]
+  },
+  "type" : "start",
+  "v" : 1
+}

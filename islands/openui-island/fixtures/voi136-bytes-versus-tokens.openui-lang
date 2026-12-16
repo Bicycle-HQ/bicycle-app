@@ -1,0 +1,47 @@
+# A hand-run fixture for VOI-136 — R3 of the explanation ladder.
+#
+# One question — how many tokens is a megabyte? — answered three times, because
+# the answer is the difference between the three. Each corpus is a full Loop
+# over its own Flow, all three drawn with the SAME node ids, so the switch
+# reads as one figure changing rather than as three pictures in a row.
+#
+# None of the three is listed in `root`: they are named in the Variants, and
+# the Variants is what the card holds. Each loop keeps its own speaker button.
+
+header = CardHeader("A megabyte, three corpora", "The same tokenizer, the same byte count, three very different bills.")
+
+eb = FlowNode("bytes", "Raw bytes", "1 MB of English prose")
+et = FlowNode("tok", "Tokenizer", "one BPE vocabulary")
+eo = FlowNode("out", "Tokens", "250,000 of them")
+ee1 = FlowEdge("bytes", "tok", "the corpus, byte by byte")
+ee2 = FlowEdge("tok", "out", "pieces the model reads")
+eflow = Flow([eb, et, eo], [ee1, ee2], "English prose")
+ef1 = Frame("A megabyte of ordinary prose goes in.", ["bytes"], [], "1 MB")
+ef2 = Frame("The tokenizer splits it on a vocabulary it already has.", ["tok"], ["bytes>tok"], "one pass")
+ef3 = Frame("Prose sits near four bytes a token, so the megabyte is 250,000 of them.", ["out"], ["tok>out"], "4.0 B / token")
+english = Loop("English prose, byte to token", [eflow], [ef1, ef2, ef3])
+
+pb = FlowNode("bytes", "Raw bytes", "1 MB of Python source")
+pt = FlowNode("tok", "Tokenizer", "one BPE vocabulary")
+po = FlowNode("out", "Tokens", "330,000 of them")
+pe1 = FlowEdge("bytes", "tok", "the corpus, byte by byte")
+pe2 = FlowEdge("tok", "out", "pieces the model reads")
+pflow = Flow([pb, pt, po], [pe1, pe2], "Python source")
+pf1 = Frame("A megabyte of source goes in, the same megabyte by the ruler.", ["bytes"], [], "1 MB")
+pf2 = Frame("Indentation and punctuation break into pieces of their own.", ["tok"], ["bytes>tok"], "one pass")
+pf3 = Frame("Code lands near three bytes a token, so the same megabyte is 330,000.", ["out"], ["tok>out"], "3.0 B / token")
+python = Loop("Python source, byte to token", [pflow], [pf1, pf2, pf3])
+
+jb = FlowNode("bytes", "Raw bytes", "1 MB of JSON logs")
+jt = FlowNode("tok", "Tokenizer", "one BPE vocabulary")
+jo = FlowNode("out", "Tokens", "450,000 of them")
+je1 = FlowEdge("bytes", "tok", "the corpus, byte by byte")
+je2 = FlowEdge("tok", "out", "pieces the model reads")
+jflow = Flow([jb, jt, jo], [je1, je2], "JSON logs")
+jf1 = Frame("A megabyte of logs goes in, still the same megabyte.", ["bytes"], [], "1 MB")
+jf2 = Frame("Every brace, quote and timestamp is a piece the vocabulary has to spend.", ["tok"], ["bytes>tok"], "one pass")
+jf3 = Frame("Logs land near two bytes a token, so the bill is 450,000 — nearly double the prose.", ["out"], ["tok>out"], "2.2 B / token")
+logs = Loop("JSON logs, byte to token", [jflow], [jf1, jf2, jf3])
+
+corpora = Variants("A megabyte, three corpora", ["English prose", "Python source", "JSON logs"], [english, python, logs])
+root = Card([header, corpora])

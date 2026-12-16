@@ -1,0 +1,27 @@
+{
+  "why": "Journaled island from board a62c533a: the writer's Proposed tab starts an arrow at a box only the Current tab has. Repair drops that arrow rather than borrow the box, so the tab shows its gap; the earlier diagram's Stop Ada box has no arrow.",
+  "fires": [
+    {
+      "check": "flow-pieces",
+      "figure": "proposedPath"
+    },
+    {
+      "check": "variants-misaligned",
+      "figure": "compare2"
+    },
+    {
+      "check": "flow-pieces",
+      "figure": "answerDiagram"
+    }
+  ],
+  "quiet": [
+    {
+      "check": "flow-pieces",
+      "figure": "currentPath"
+    },
+    {
+      "check": "repair-borrowed",
+      "figure": "proposedPath"
+    }
+  ]
+}

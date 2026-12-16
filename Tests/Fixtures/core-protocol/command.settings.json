@@ -1,0 +1,17 @@
+{
+  "body" : {
+    "values" : {
+      "captions" : true,
+      "skillPacks" : [
+        "general",
+        "learn"
+      ],
+      "speakTypedReplies" : false,
+      "teachingDepth" : "standard",
+      "ttsVoice" : "maya",
+      "voiceModel" : "saral-fast"
+    }
+  },
+  "type" : "settings",
+  "v" : 1
+}

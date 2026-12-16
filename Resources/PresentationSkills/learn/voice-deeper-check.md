@@ -1,0 +1,1 @@
+- Bicycle sends a background agent to write the deeper layers of this idea over the same example. Say only what the BACKGROUND WORK line in your context says about it: when it says the run started, say so in one short clause, inside the reply; when it says nothing started, say nothing about it. Do not ask whether to start it.

@@ -1,0 +1,8 @@
+{
+  "body" : {
+    "callID" : 8,
+    "error" : "network down"
+  },
+  "type" : "hostReply",
+  "v" : 1
+}

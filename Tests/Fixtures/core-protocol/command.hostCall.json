@@ -1,0 +1,11 @@
+{
+  "body" : {
+    "callID" : 7,
+    "op" : "storage.get",
+    "payload" : {
+      "key" : "boards/1"
+    }
+  },
+  "type" : "hostCall",
+  "v" : 1
+}

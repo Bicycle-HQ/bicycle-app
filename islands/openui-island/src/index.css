@@ -1,0 +1,4831 @@
+/*
+ * The island's own type scale, and the tokens it hangs off.
+ *
+ * WHY THE ISLAND RENDERED LARGE (VOI-100, measured before anything was
+ * changed — the answer is two facts, neither of them a stray `zoom`):
+ *
+ * 1. Nothing here ever set a size. Every react-ui component takes its text
+ *    from `--openui-text-body-default`, which
+ *    `@openuidev/react-ui@0.13.10` ships as `400 16px/1.5 "Inter", sans-serif`
+ *    (dist/styles/index.css, at `:root`), with `CardHeader`'s title on
+ *    `--openui-text-heading-sm` = `600 18px/1.25`. 16px is a chat column's
+ *    body size; the island is a 560-unit panel on a board.
+ * 2. The host gives the WKWebView the island's SCREEN frame —
+ *    `BaseCanvasModel.islandScreenFrame` is `frame.size * viewport.zoom`
+ *    (Sources/CanvasCore/Canvas/BaseCanvasModel.swift:196-204) — and never
+ *    sets a page zoom (there is no `pageZoom`/`setMagnification` anywhere in
+ *    Sources; the only `magnification` is the trackpad pinch at
+ *    BaseCanvasView.swift:240). So the page lays out in CSS px at the
+ *    zoomed-down width while the type stays 16px, and islands go live from
+ *    `IslandHostModel.liveZoomThreshold = 0.75`
+ *    (Sources/CanvasCore/Canvas/IslandHostModel.swift:68). At that zoom a
+ *    560-unit island is a 420 CSS-px page, so 16px body reads as
+ *    16 / 0.75 ≈ 21.3px against the island's design width — the ~22px in the
+ *    screenshots.
+ *
+ * Nothing else was implicated, and that was checked rather than assumed:
+ * react-ui's bundled stylesheet declares no `font-size` or `zoom` on `html`,
+ * `body`, `:root` or `*` (every rule scanned), and `ThemeProvider`'s defaults
+ * are a plain px ramp — `fontSizeMd: "16px"` — with no root scaling
+ * (dist/components/ThemeProvider/defaultTheme.js:269-278).
+ *
+ * The fix is the first fact: give the island its own scale. 13.5px body at
+ * zoom 0.75 reads as 18px, which is the size a panel wants.
+ *
+ * These land on `body`, not `:root`, and that placement is load-bearing.
+ * `ThemeProvider` writes its own tokens onto `body` (`cssSelector` defaults
+ * to `"body"`, ThemeProvider.js:85), so a `:root` declaration that reads
+ * `var(--openui-font-body)` would resolve against `:root`'s value — react-ui's
+ * static `"Inter", sans-serif` — and never see the theme's. Declared here,
+ * on the same element the theme writes, every `var()` below resolves against
+ * the live theme and follows light/dark for free.
+ *
+ * (The block this replaces set `--openui-font-body` and friends at `:root`
+ * to escape Inter, which is not bundled in this offline `file://` page. It
+ * was dead: `fontBody` IS a theme key, so `ThemeProvider`'s `body` rule
+ * overwrote it every render. The families now go through the supported
+ * route — `lightTheme` on the provider, `src/main.jsx` — and the composite
+ * `--openui-text-*` tokens below pick them up, which the shipped ones never
+ * did: they hardcode `"Inter", sans-serif` inside the `font` shorthand.)
+ */
+body {
+  /* Body: the measure of everything else. */
+  --openui-text-body-xs: 400 11px/1.45 var(--openui-font-body);
+  --openui-text-body-xs-heavy: 500 11px/1.45 var(--openui-font-body);
+  /* `body-sm` and `body-default` are PR #19's values, verbatim, including
+     its literal "Inter" font stack — the owner's instruction is that #19's
+     look wins wherever the two rounds disagree. #19 declared them at
+     `:root`, where `body` (this block) shadows them and they never applied;
+     declared here they do. Inter is not bundled in this offline `file://`
+     page and DESIGN.md forbids a custom face, so the stack falls through to
+     `-apple-system` — which is where the other tokens land anyway, via
+     `--openui-font-body`. The `-heavy` pair follows the same size and
+     leading as its regular so bold text is never smaller than the sentence
+     around it. */
+  --openui-text-body-sm: 400 13px/1.5 "Inter", -apple-system, sans-serif;
+  --openui-text-body-sm-heavy: 500 13px/1.5 "Inter", -apple-system, sans-serif;
+  --openui-text-body-default: 400 14px/1.6 "Inter", -apple-system, sans-serif;
+  --openui-text-body-default-heavy: 500 14px/1.6 "Inter", -apple-system, sans-serif;
+  --openui-text-body-lg: 400 15px/1.5 var(--openui-font-body);
+  --openui-text-body-lg-heavy: 500 15px/1.5 var(--openui-font-body);
+
+  /* Labels: chips, axes, legends, table heads. Tighter, never smaller than
+     10.5px — below that a label stops being readable at 0.75 zoom. */
+  --openui-text-label-xs: 400 10.5px/1.3 var(--openui-font-label);
+  --openui-text-label-xs-heavy: 500 10.5px/1.3 var(--openui-font-label);
+  --openui-text-label-sm: 400 11.5px/1.3 var(--openui-font-label);
+  --openui-text-label-sm-heavy: 500 11.5px/1.3 var(--openui-font-label);
+  --openui-text-label-default: 400 13.5px/1.3 var(--openui-font-label);
+  --openui-text-label-default-heavy: 500 13.5px/1.3 var(--openui-font-label);
+  --openui-text-label-lg: 400 15px/1.3 var(--openui-font-label);
+  --openui-text-label-lg-heavy: 500 15px/1.3 var(--openui-font-label);
+
+  /* Headings. `heading-sm` is the CardHeader title — 17px, the one step that
+     has to read as a title without becoming a banner. */
+  --openui-text-heading-xs: 600 13.5px/1.3 var(--openui-font-heading);
+  --openui-text-heading-sm: 600 17px/1.25 var(--openui-font-heading);
+  --openui-text-heading-md: 600 20px/1.2 var(--openui-font-heading);
+  --openui-text-heading-lg: 600 23px/1.15 var(--openui-font-heading);
+  --openui-text-heading-xl: 700 26px/1.15 var(--openui-font-heading);
+
+  /* Numbers mirror the body ramp; `font-variant-numeric` is applied where the
+     alignment matters (Table, Stat) rather than globally, because tabular
+     figures in running prose look like a spreadsheet. */
+  --openui-text-numbers-xs: 400 11px/1.45 var(--openui-font-numbers);
+  --openui-text-numbers-xs-heavy: 500 11px/1.45 var(--openui-font-numbers);
+  --openui-text-numbers-sm: 400 12px/1.5 var(--openui-font-numbers);
+  --openui-text-numbers-sm-heavy: 500 12px/1.5 var(--openui-font-numbers);
+  --openui-text-numbers-default: 400 13.5px/1.5 var(--openui-font-numbers);
+  --openui-text-numbers-default-heavy: 500 13.5px/1.5 var(--openui-font-numbers);
+  --openui-text-numbers-lg: 400 15px/1.5 var(--openui-font-numbers);
+  --openui-text-numbers-lg-heavy: 500 15px/1.5 var(--openui-font-numbers);
+  --openui-text-numbers-heading-sm: 600 17px/1.25 var(--openui-font-numbers);
+  --openui-text-numbers-heading-md: 600 20px/1.2 var(--openui-font-numbers);
+  --openui-text-numbers-heading-lg: 600 23px/1.15 var(--openui-font-numbers);
+  --openui-text-numbers-heading-xl: 600 26px/1.15 var(--openui-font-numbers);
+
+  /* Code stays one step under body so a quoted line never outweighs the
+     sentence explaining it. */
+  --openui-text-code-sm: 400 11.5px/1.5 var(--openui-font-code);
+  --openui-text-code-sm-heavy: 700 11.5px/1.5 var(--openui-font-code);
+  --openui-text-code-default: 400 12.5px/1.5 var(--openui-font-code);
+  --openui-text-code-default-heavy: 700 12.5px/1.5 var(--openui-font-code);
+
+  /*
+   * The island's own colour tokens, derived from tokens `ThemeProvider`
+   * writes onto this same element — so every one of them flips with the
+   * theme and none of them is a literal. There is no `prefers-color-scheme`
+   * block anywhere in this file for that reason: the host sets the mode
+   * (`islandAPI.setTheme`), which the OS media query would contradict.
+   */
+  --cm-tile: var(--openui-sunk);
+  --cm-accent: var(--openui-text-info-primary);
+  --cm-accent-strong: color-mix(in oklab, var(--openui-text-info-primary) 72%, var(--openui-text-neutral-primary));
+  --cm-good: var(--openui-text-success-primary);
+  --cm-warning: var(--openui-text-alert-primary);
+  --cm-danger: var(--openui-text-danger-primary);
+  /* C4: the answer's mark on a paused Loop frame. The alert hue, so it reads
+     apart from the frame's own accent ink and from a failing frame's danger
+     red; it flips with the theme like every token here. */
+  --cm-mark: var(--openui-text-alert-primary);
+  --cm-mark-soft: color-mix(in oklab, var(--cm-mark) 22%, transparent);
+  --cm-mark-chip: color-mix(in oklab, var(--cm-mark) 16%, var(--openui-background));
+
+  /*
+   * One accent hue for every chart, five steps of it. Passed to
+   * `ThemeProvider` as the chart palettes (src/main.jsx), where
+   * `getDistributedColors` picks the middle for one series and steps outward
+   * for more (Charts/utils/PalletUtils.js:119-145) — so a single series is
+   * the accent and a second series is one step darker, which is the whole
+   * emphasis vocabulary a chart in a 560-wide panel needs.
+   */
+  --cm-bar-1: color-mix(in oklab, var(--cm-accent) 40%, var(--openui-background));
+  --cm-bar-2: color-mix(in oklab, var(--cm-accent) 68%, var(--openui-background));
+  --cm-bar-3: var(--cm-accent);
+  --cm-bar-4: color-mix(in oklab, var(--cm-accent) 80%, var(--openui-text-neutral-primary));
+  --cm-bar-5: color-mix(in oklab, var(--cm-accent) 60%, var(--openui-text-neutral-primary));
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  overflow: auto;
+}
+
+/*
+ * The island has no ground of its own. `IslandWebHost` turns the WKWebView's
+ * background off, so the island's glass card shows through. `ThemeProvider`
+ * recolours the text for the window's light or dark scheme.
+ */
+body {
+  background-color: transparent;
+  color: var(--openui-text-neutral-primary, #111);
+}
+
+/*
+ * The horizontal scrollbar on the 2026-09-07 answer island.
+ *
+ * `@openuidev/react-ui@0.13.10` ships
+ * `.openui-foldable-section-content { width: 100%; padding: 0 0 0 28px }`
+ * (dist/styles/sectionBlock.css) and never gives that element
+ * `box-sizing: border-box` — the neighbouring `.openui-foldable-section` gets
+ * it, this one does not, and there is no global reset. Under `content-box`
+ * the 28px indent is added OUTSIDE the 100%, so every open SectionBlock
+ * section is exactly 28px wider than the card that holds it: measured at
+ * 586px inside a 560px island, which is the scrollbar.
+ *
+ * One declaration, upstream of every SectionBlock, is the whole fix. The
+ * chips, the Buttons row and the FollowUpBlock were all innocent.
+ */
+.openui-foldable-section-content {
+  box-sizing: border-box;
+}
+
+/*
+ * The same defect, one pixel's worth: a `width: 100%` separator carrying
+ * `margin: var(--openui-space-3xs)` inside a `width: 100%` trigger.
+ */
+.openui-foldable-section-trigger-content-separator {
+  box-sizing: border-box;
+  margin-inline: 0;
+}
+
+/*
+ * Wide things scroll inside their own container; nothing widens the island.
+ * A file path, a symbol like `BoardStore.delete(id:)` or a URL is one
+ * unbreakable token, and prose is the one place the island cannot offer a
+ * scroller of its own — so break it rather than push the page sideways.
+ */
+.openui-markdown-renderer {
+  overflow-wrap: break-word;
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * Term / Prose — a word that explains itself
+ * ──────────────────────────────────────────────────────────────────────── */
+
+.cm-term {
+  cursor: help;
+  text-decoration: underline dotted currentColor;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  border-radius: var(--openui-radius-2xs);
+  outline-offset: 2px;
+}
+
+.cm-term:hover,
+.cm-term:focus-visible {
+  background-color: var(--openui-highlight);
+}
+
+/*
+ * Portalled to `body` and positioned `fixed` from JS (see Prose.js): out of
+ * flow, so a term near the right edge can never widen the island. It inherits
+ * the `--openui-*` custom properties because `ThemeProvider` writes them onto
+ * `body`, which is also this element's parent.
+ */
+.cm-term-card {
+  position: fixed;
+  z-index: 2147483000;
+  box-sizing: border-box;
+  display: block;
+  padding: var(--openui-space-s) var(--openui-space-m);
+  border: 1px solid var(--openui-border-default);
+  border-radius: var(--openui-radius-l);
+  background-color: var(--openui-popover-background);
+  color: var(--openui-text-neutral-primary);
+  box-shadow: var(--openui-shadow-l);
+  font: var(--openui-text-body-sm);
+  letter-spacing: var(--openui-text-body-sm-letter-spacing);
+  overflow-wrap: break-word;
+  /* Never eat the pointer: moving onto the card would otherwise fire
+     mouseleave on the term and flicker it shut. */
+  pointer-events: none;
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * Diff — one unified hunk, collapsed by default
+ * ──────────────────────────────────────────────────────────────────────── */
+
+.cm-diff {
+  /* A flex/grid item's default `min-width: auto` lets a wide child push its
+     container open. This is what keeps the hunk's scroller honest. */
+  min-width: 0;
+  border: 1px solid var(--openui-border-default);
+  border-radius: var(--openui-radius-l);
+  background-color: var(--openui-sunk-light);
+  overflow: hidden;
+}
+
+.cm-diff-summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--openui-space-s);
+  padding: var(--openui-space-s) var(--openui-space-m);
+  cursor: pointer;
+  list-style: none;
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-label-sm-heavy);
+  letter-spacing: var(--openui-text-label-sm-heavy-letter-spacing);
+}
+
+.cm-diff-summary::-webkit-details-marker {
+  display: none;
+}
+
+.cm-diff-summary::before {
+  content: "";
+  flex: none;
+  align-self: center;
+  border-left: 5px solid currentColor;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  opacity: 0.5;
+  transition: transform 150ms ease;
+}
+
+.cm-diff[open] > .cm-diff-summary::before {
+  transform: rotate(90deg);
+}
+
+.cm-diff-file {
+  flex: none;
+  font-family: var(--openui-font-code);
+}
+
+/* The note is one line: it gives way before the file name does. */
+.cm-diff-note {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-sm);
+  letter-spacing: var(--openui-text-body-sm-letter-spacing);
+}
+
+.cm-diff-body {
+  overflow-x: auto;
+  border-top: 1px solid var(--openui-border-default);
+}
+
+/*
+ * Three columns — old line, new line, code. `min-width: max-content` makes
+ * the grid as wide as its widest line so a row's tint band runs the full
+ * scroll width instead of stopping at the island's edge.
+ */
+.cm-diff-code {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  min-width: max-content;
+  font: var(--openui-text-code-sm);
+  letter-spacing: var(--openui-text-code-sm-letter-spacing);
+  line-height: var(--openui-line-height-code);
+}
+
+.cm-diff-n {
+  padding: 0 var(--openui-space-xs);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--openui-text-neutral-secondary);
+  opacity: 0.7;
+  user-select: none;
+}
+
+.cm-diff-t {
+  padding-right: var(--openui-space-m);
+  white-space: pre;
+}
+
+.cm-diff-add {
+  background-color: var(--openui-success-background);
+}
+
+.cm-diff-t.cm-diff-add {
+  color: var(--openui-text-success-primary);
+}
+
+.cm-diff-del {
+  background-color: var(--openui-danger-background);
+}
+
+.cm-diff-t.cm-diff-del {
+  color: var(--openui-text-danger-primary);
+}
+
+.cm-diff-meta {
+  background-color: var(--openui-highlight-subtle);
+  color: var(--openui-text-neutral-secondary);
+}
+
+/*
+ * Findings on the hunk (DiffFinding). A fourth column between the line
+ * numbers and the code holds one chip per finding at that new-file line.
+ * The chip colour is the severity tone: high is warning, med is accent, low
+ * is neutral. The claim shows on hover and focus (src/tooltip.js); a press
+ * opens the finding's detail under the hunk.
+ */
+.cm-diff-code.has-marks {
+  grid-template-columns: auto auto auto 1fr;
+}
+
+.cm-diff-mark {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px 0 2px;
+}
+
+.cm-diff-chip {
+  --cm-chip: var(--openui-text-neutral-secondary);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 5px;
+  border: 1px solid color-mix(in oklab, var(--cm-chip) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--cm-chip) 14%, var(--openui-background));
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-label-xs-heavy);
+  font-size: 10px;
+  line-height: 16px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+button.cm-diff-chip:focus-visible {
+  outline: 2px solid var(--cm-accent);
+  outline-offset: 1px;
+}
+
+.cm-diff-chip-warning {
+  --cm-chip: var(--cm-warning);
+}
+
+.cm-diff-chip-accent {
+  --cm-chip: var(--cm-accent);
+}
+
+.cm-diff-chip-neutral {
+  --cm-chip: var(--openui-text-neutral-secondary);
+}
+
+.cm-diff-count {
+  flex: none;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-xs);
+}
+
+/*
+ * Split mode: old file left, new file right. The columns are old number,
+ * old code, chips, new number, new code. A meta row spans all of them.
+ * `.cm-diff-body` is a size container: under 640 px the split grid is
+ * hidden and the unified grid drawn beside it is shown instead.
+ */
+.cm-diff-mode-split .cm-diff-body {
+  container-type: inline-size;
+}
+
+.cm-diff-split {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+  font: var(--openui-text-code-sm);
+  letter-spacing: var(--openui-text-code-sm-letter-spacing);
+  line-height: var(--openui-line-height-code);
+}
+
+.cm-diff-split.has-marks {
+  grid-template-columns: auto minmax(0, 1fr) auto auto minmax(0, 1fr);
+}
+
+.cm-diff-split .cm-diff-t {
+  overflow-x: auto;
+}
+
+.cm-diff-split .cm-diff-span {
+  grid-column: 1 / -1;
+}
+
+.cm-diff-empty {
+  background-color: var(--openui-sunk);
+}
+
+.cm-diff-unified-fallback {
+  display: none;
+}
+
+@container (max-width: 639px) {
+  .cm-diff-split {
+    display: none;
+  }
+
+  .cm-diff-unified-fallback {
+    display: grid;
+  }
+}
+
+/* The findings under the hunk, one closed line each; a chip press opens one. */
+.cm-diff-findings {
+  margin: 0;
+  padding: var(--openui-space-xs) var(--openui-space-m) var(--openui-space-s);
+  list-style: none;
+  border-top: 1px solid var(--openui-border-default);
+}
+
+.cm-diff-finding + .cm-diff-finding {
+  margin-top: 4px;
+}
+
+.cm-diff-finding-summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--openui-space-xs);
+  cursor: pointer;
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-body-sm);
+}
+
+.cm-diff-finding-line {
+  flex: none;
+  color: var(--openui-text-neutral-secondary);
+  font-family: var(--openui-font-code);
+  font-size: 11px;
+}
+
+.cm-diff-finding-claim {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cm-diff-finding-text {
+  margin: 4px 0 0 var(--openui-space-m);
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-body-sm);
+  overflow-wrap: anywhere;
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * The document's own typography (VOI-100)
+ *
+ * The scale itself is the token block at the top of this file. What is left
+ * is the handful of places where a size alone is not the whole decision.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/*
+ * Three VOI-100 rules that lived here are gone, and where they went is
+ * recorded rather than left to a diff: `.openui-header-top-left`'s
+ * `text-wrap: balance`, the 66ch measure, and `.openui-table-head`'s
+ * `--cm-tile` ground. PR #19 restyles all three of those elements — a
+ * one-line ellipsised title, a 62ch measure, a `--openui-highlight-subtle`
+ * header — and #19's look is the one that ships. `.text-content` moved onto
+ * #19's measure selector so it keeps a measure at #19's width; the two
+ * `max-width: none` opt-outs below still apply, at higher specificity.
+ */
+
+/*
+ * Section titles are eyebrows, not headings.
+ *
+ * react-ui gives `.openui-foldable-section-trigger-content-text` the same
+ * `--openui-text-heading-sm` as the card's own title (dist/styles/
+ * sectionBlock.css), so a section inside a card competes with the card. An
+ * eyebrow does not: small, tracked, uppercase, muted, left-aligned. The
+ * hierarchy then comes from weight and colour rather than from size, which
+ * is the only thing that still works at 11.5px.
+ */
+.openui-foldable-section-trigger-content-text {
+  font: var(--openui-text-label-sm-heavy);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--openui-text-neutral-secondary);
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.openui-table-cell .openui-markdown-renderer,
+.cm-tool-body .openui-markdown-renderer {
+  max-width: none;
+}
+
+/*
+ * Tables carry numbers, so their figures are tabular: a column of "1,204"
+ * over "918" only lines up when every digit is one width. react-ui sets this
+ * on chart tooltips (dist/styles/charts.css,
+ * `.openui-chart-tooltip-content-value`) and nowhere else.
+ */
+.openui-table {
+  font-variant-numeric: tabular-nums;
+}
+
+.openui-table-row:nth-child(even) {
+  background-color: transparent;
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * Callouts and charts (VOI-100 task 5)
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/*
+ * A callout is a rule, not a box.
+ *
+ * react-ui ships both callouts with `border-left: 2px solid` and no fill
+ * (dist/styles/callout.css, dist/styles/textCallout.css) — the fill is
+ * already absent, so this only firms up the rule to 3px, where it reads as
+ * deliberate at 0.75 zoom instead of as a hairline. `background: none` is
+ * declared anyway: it is the invariant the design states, and stating it
+ * here means a future package version that adds a fill cannot quietly
+ * introduce one.
+ */
+.openui-callout {
+  border-left-width: 3px;
+  background: none;
+}
+
+.openui-text-callout {
+  border-left-width: 3px;
+  background: none;
+}
+
+/*
+ * A chart is a figure under a rule, not a panel.
+ *
+ * Every chart container react-ui ships is a bare flex column with no ground
+ * of its own (dist/styles/charts.css), which is right; what it lacks is any
+ * separation from the paragraph above it. One 1px top rule gives the figure
+ * a top edge without adding a second box inside the card. `background: none`
+ * and `box-shadow: none` are stated for the same reason as the callouts'.
+ */
+.openui-bar-chart-condensed-container,
+.openui-area-chart-condensed-container,
+.openui-line-chart-condensed-container,
+.openui-horizontal-bar-chart-container,
+.openui-scatter-chart-container,
+.openui-pie-chart-container-wrapper,
+.openui-radial-chart-container-wrapper,
+.openui-radar-chart-container-wrapper {
+  border-top: 1px solid var(--openui-border-default);
+  padding-top: var(--openui-space-m);
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+/*
+ * Direct labels are text, not decoration. react-ui draws a chart's value
+ * labels at `--openui-text-neutral-secondary` (dist/styles/charts.css,
+ * `.openui-chart-label-list`), which is the colour of a caption; a number a
+ * reader is meant to take away is the colour of the sentence around it.
+ */
+.openui-chart-label-list {
+  fill: var(--openui-text-neutral-primary);
+}
+
+/*
+ * Bar thickness. `.openui-single-stacked-bar-chart` is `height: 20px`
+ * (dist/styles/charts.css); 8px is the weight a bar wants beside 13.5px
+ * text. BarChart and HorizontalBarChart are Canvas's own since 2026-11-30
+ * (components/BarChart.js) and size their bars themselves.
+ */
+.openui-single-stacked-bar-chart {
+  height: 8px;
+  padding: 0;
+  box-shadow: none;
+  background-color: var(--cm-tile);
+}
+
+.openui-single-stacked-bar-chart-segment {
+  box-shadow: none;
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * Canvas-managed companion video
+ * ──────────────────────────────────────────────────────────────────────── */
+
+.cm-video {
+  margin-top: var(--openui-space-m);
+  padding: 14px;
+  border: 1px solid var(--openui-border-default);
+  border-radius: 10px;
+  background: var(--cm-tile);
+}
+
+.cm-video-head h3 {
+  margin: 2px 0 4px;
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-heading-sm);
+}
+
+.cm-video-head p,
+.cm-video-transcript p,
+.cm-video-evidence {
+  margin: 0;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-sm);
+  line-height: 1.45;
+}
+
+.cm-video-kicker {
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-sm);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.cm-video-player {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  border-radius: 7px;
+  background: #000;
+}
+
+.cm-video-transcript { margin-top: 10px; }
+.cm-video-transcript summary { cursor: pointer; color: var(--openui-text-neutral-primary); font: var(--openui-text-label-sm); }
+.cm-video-evidence { margin-top: 8px; font-size: 11px; }
+.cm-video-failed { border-style: dashed; }
+
+/* ────────────────────────────────────────────────────────────────────────
+ * Stats — the only tinted objects in a document
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/*
+ * A row of 2–4 tiles that share a baseline.
+ *
+ * Grid, not flex, because the tiles have to be equal width regardless of how
+ * long their labels are — a flex row would give the wordiest tile the most
+ * space, which is the opposite of what a row of figures wants. Under ~480px
+ * (the island at a zoomed-out board) four tiles across become two by two
+ * rather than four slivers.
+ */
+.cm-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: var(--openui-space-s);
+}
+
+@media (max-width: 480px) {
+  .cm-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.cm-stat {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background-color: var(--cm-tile);
+}
+
+/*
+ * The reserved two lines are what make the row a row.
+ *
+ * "Runs" and "Median wall clock per suite" are both legitimate labels, and
+ * without a floor the short one would lift its value a line above its
+ * neighbour's — the tiles would stop reading as one row. Two lines of 11.5px
+ * at 1.3 is 29.9px; the value below it then starts at the same y in every
+ * tile no matter how the labels wrap.
+ */
+.cm-stat-label {
+  min-height: 29.9px;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-sm);
+  font-size: 11.5px;
+  overflow-wrap: break-word;
+}
+
+.cm-stat-value {
+  margin-top: 2px;
+  color: var(--openui-text-neutral-primary);
+  font: 600 20px/1.2 var(--openui-font-numbers);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+
+.cm-stat-detail {
+  margin-top: 2px;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-sm);
+  font-size: 11.5px;
+  overflow-wrap: break-word;
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * TaggedItem — a verdict beside a line
+ * ──────────────────────────────────────────────────────────────────────── */
+
+.cm-tagged {
+  display: flex;
+  align-items: baseline;
+  gap: var(--openui-space-s);
+  min-width: 0;
+  padding: 3px 0;
+}
+
+/*
+ * The tag is the only coloured thing in the row. Uppercase and tracked so a
+ * one-word tag reads as a label rather than as the first word of the
+ * sentence beside it, and `flex: none` so a long line never squeezes it.
+ */
+.cm-tag {
+  flex: none;
+  min-width: 4.5em;
+  padding: 2px 5px;
+  border-radius: 3px;
+  font: 500 10.5px/1.2 var(--openui-font-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.cm-tag-neutral {
+  color: var(--openui-text-neutral-secondary);
+  background-color: var(--cm-tile);
+}
+
+.cm-tag-accent {
+  color: var(--cm-accent);
+  background-color: color-mix(in oklab, var(--cm-accent) 12%, transparent);
+}
+
+.cm-tag-warning {
+  color: var(--cm-warning);
+  background-color: color-mix(in oklab, var(--cm-warning) 14%, transparent);
+}
+
+.cm-tag-good {
+  color: var(--cm-good);
+  background-color: color-mix(in oklab, var(--cm-good) 12%, transparent);
+}
+
+.cm-tagged-text {
+  min-width: 0;
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-body-default);
+  overflow-wrap: break-word;
+}
+
+/* The mixed list keeps the shipped list's spacing without its numbering. */
+.cm-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openui-space-3xs);
+}
+
+/* ── ListItem rows (components/ListBlock.js) ─────────────────────────────
+   No badge unless the list is numbered. A row with an action is a link:
+   link-coloured title or id chip, a trailing "Open ↗", a hover ground and
+   a focus ring. Rows are separated by a hairline, not by a box each. */
+.cm-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--openui-space-m);
+  padding: var(--openui-space-s) var(--openui-space-s);
+  margin: 0 calc(-1 * var(--openui-space-s));
+  border-radius: var(--openui-radius-m);
+}
+/* The type scale of a row (island-ui U5): the header's title is
+   heading-sm (17px, 600); a row title sits a clear step under it at 14px,
+   500; its metadata is a step under that again, 13px and muted. */
+.cm-row-title {
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-body-default-heavy);
+  letter-spacing: var(--openui-text-body-default-letter-spacing);
+}
+.cm-row-subtitle {
+  margin-top: var(--openui-space-3xs);
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-sm);
+  letter-spacing: var(--openui-text-body-sm-letter-spacing);
+}
+/* One rhythm between header, rows and the Evidence line: a row carries its
+   own 8px of padding, so a list pulls up by that much under a header and
+   the Evidence line keeps its usual pull under the list. The header's own
+   stray bottom margin goes, so every block-to-block gap is the card's. */
+.openui-header {
+  margin-bottom: 0;
+}
+.openui-header + .cm-list {
+  margin-top: calc(-1 * var(--openui-space-s));
+}
+.cm-list + .cm-evidence {
+  margin-top: calc(-1 * var(--openui-space-s));
+}
+
+.cm-row + .cm-row {
+  box-shadow: 0 -1px 0 var(--openui-border-default);
+}
+.cm-row-action {
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.cm-row-action:hover {
+  background-color: var(--openui-highlight);
+}
+.cm-row-action:focus-visible {
+  outline: 2px solid var(--cm-accent);
+  outline-offset: 1px;
+}
+.cm-row-number {
+  flex: none;
+  min-width: 1.5em;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-numbers-sm-heavy);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.cm-row-image {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--openui-radius-s);
+  object-fit: cover;
+}
+.cm-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cm-row-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--openui-space-xs);
+  overflow-wrap: break-word;
+}
+.cm-row-title-text {
+  min-width: 0;
+}
+.cm-row-action .cm-row-title-text {
+  color: var(--cm-accent);
+}
+.cm-row-action .cm-row-id + .cm-row-title-text {
+  color: var(--openui-text-neutral-primary);
+}
+.cm-row-action:hover .cm-row-title-text {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cm-row-id {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: var(--openui-radius-s);
+  background-color: var(--openui-highlight-strong);
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-code-sm);
+  font-weight: 500;
+}
+.cm-row-action .cm-row-id {
+  color: var(--cm-accent);
+  background-color: color-mix(in oklab, var(--cm-accent) 12%, transparent);
+}
+.cm-row-open {
+  flex: none;
+  align-self: center;
+  color: var(--cm-accent);
+  font: var(--openui-text-label-sm-heavy);
+  white-space: nowrap;
+  opacity: 0.8;
+}
+.cm-row-action:hover .cm-row-open,
+.cm-row-action:focus-visible .cm-row-open {
+  opacity: 1;
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * ToolCall / ToolResult — the trail
+ *
+ * The rail and the dot are ours. `@openuidev/react-ui`'s own tool-call
+ * styles have neither: its only rail, `.openui-tool-call__connector`
+ * (dist/components/ToolCall/toolCall.css), belongs to the card variant this
+ * island does not use and is a connector under one card rather than a trail
+ * across steps, and its dot slot holds a lucide glyph — `SquareCode` for
+ * every status but `error` (ToolCallPrimitives.js:94-103), never a check.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+.cm-tool {
+  position: relative;
+  padding-left: 18px;
+}
+
+/*
+ * The rail. It runs the full height of every step, so consecutive steps join
+ * into one line, and stops at the dot on the first and last — `:has()` is
+ * what makes "last" knowable without a prop, and WebKit has had it since
+ * 16.4, which is well below anything this app runs on.
+ */
+.cm-tool::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: var(--openui-border-interactive);
+}
+
+.cm-tool:first-of-type::before {
+  top: 10px;
+}
+
+.cm-tool:not(:has(~ .cm-tool))::before {
+  bottom: calc(100% - 10px);
+}
+
+.cm-tool-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: var(--openui-space-xs);
+  padding: var(--openui-space-3xs) 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.cm-tool-row::-webkit-details-marker {
+  display: none;
+}
+
+/*
+ * The dot. Finished steps get a check inside a ring, a failed step gets a
+ * cross, and a step with no result yet pulses — which is the one piece of
+ * motion a document earns, because it is saying "this has not landed".
+ */
+.cm-tool-dot {
+  position: relative;
+  align-self: center;
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  margin-left: -18px;
+  margin-right: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--cm-accent);
+  background-color: var(--openui-background);
+}
+
+.cm-tool[data-state="done"] > .cm-tool-row > .cm-tool-dot::after,
+.cm-tool[data-state="error"] > .cm-tool-row > .cm-tool-dot::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0;
+  width: 3px;
+  height: 5px;
+  border: solid var(--cm-accent);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+.cm-tool[data-state="error"] > .cm-tool-row > .cm-tool-dot {
+  border-color: var(--cm-warning);
+}
+
+.cm-tool[data-state="error"] > .cm-tool-row > .cm-tool-dot::after {
+  border-color: var(--cm-warning);
+}
+
+.cm-tool[data-state="live"] > .cm-tool-row > .cm-tool-dot {
+  background-color: var(--cm-accent);
+  animation: cm-tool-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes cm-tool-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-tool[data-state="live"] > .cm-tool-row > .cm-tool-dot {
+    animation: none;
+  }
+}
+
+.cm-tool-head {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cm-tool-title {
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-body-sm);
+}
+
+/* The tool's name is provenance, not the headline: same line, one step back. */
+.cm-tool-name {
+  margin-left: 0.35em;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-sm);
+}
+
+.cm-tool-caret {
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-sm);
+  transition: transform 150ms ease;
+}
+
+.cm-tool[open] > .cm-tool-row > .cm-tool-caret {
+  transform: rotate(90deg);
+}
+
+.cm-tool-request {
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-code-sm);
+}
+
+/*
+ * The collapsed row's request is one line and never widens the island: the
+ * grid row above it is `auto 1fr auto`, and this sits under it in the same
+ * summary, clipped. Opening the row is what shows the whole thing.
+ */
+.cm-tool-request-peek {
+  grid-column: 2 / -1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cm-tool[open] > .cm-tool-row > .cm-tool-request-peek {
+  display: none;
+}
+
+.cm-tool-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openui-space-xs);
+  padding: var(--openui-space-2xs) 0 var(--openui-space-s);
+}
+
+.cm-tool-request-full {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cm-tool-children {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openui-space-xs);
+}
+
+.cm-tool-result {
+  display: flex;
+  align-items: baseline;
+  gap: var(--openui-space-xs);
+  min-width: 0;
+}
+
+/* A check for a clean result, a cross for a failed one — drawn, so it costs
+   no icon font and follows the theme's text colours. */
+.cm-tool-result-mark {
+  flex: none;
+  align-self: center;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: color-mix(in oklab, var(--cm-good) 30%, transparent);
+}
+
+.cm-tool-result[data-failed="true"] > .cm-tool-result-mark {
+  background-color: color-mix(in oklab, var(--cm-warning) 40%, transparent);
+}
+
+.cm-tool-result-body {
+  min-width: 0;
+}
+
+.cm-tool-result-line {
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-body-sm);
+  overflow-wrap: anywhere;
+}
+
+.cm-tool-result[data-failed="true"] .cm-tool-result-line {
+  color: var(--cm-warning);
+}
+
+.cm-tool-result-tool {
+  margin-left: 0.5em;
+  color: var(--openui-text-neutral-tertiary, var(--openui-text-neutral-secondary));
+  font: var(--openui-text-code-sm);
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * VOI-96 — the island's visual round: "an overall luxurious feel" —
+ * generous padding, restrained type, nothing full-bleed. Applies to both
+ * islands (one bundle, one stylesheet): the working island's own timeline
+ * below, and the padding/type/table rules that also reach the answer
+ * island's Card and Table.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/* Real outer padding and vertical rhythm, regardless of which Card variant
+   the document picked (items 15-16) — "full" ships with none at all, which
+   is the specific defect behind "the design breathes; ours runs to the
+   edge". */
+/* `.openui-card` always carries a `width: "full"` class alongside whichever
+   variant class it has, and neither the DEFAULT variant ("card") nor "full"
+   itself declares any padding at all (`dist/styles/card.css`) — that is the
+   actual full-bleed defect, not a WorkingDocumentBuilder choice, so the
+   override is on the base class every Card gets rather than on one variant
+   class. `!important` because both are applied as an inline style. */
+.openui-card {
+  gap: var(--openui-space-xl) !important;
+  padding: var(--openui-space-xl) var(--openui-space-xl) calc(var(--openui-space-xl) + var(--openui-space-s)) !important;
+}
+
+/* #19's body type scale (item 17) is NOT here, and that is deliberate: it
+   was declared at `:root`, where it is dead. VOI-100 declares the whole
+   `--openui-text-*` ramp on `body` (top of this file, with the reasoning),
+   and a custom property on `body` shadows the `:root` one for every element
+   inside it. #19's two values now sit in that `body` block instead, so the
+   scale it asked for is the scale that renders. */
+
+/* A comfortable measure for long-form text (item 18) — not the timeline or
+   a table, which legitimately want the card's full width. */
+.openui-markdown-renderer,
+.text-content,
+.cm-prose,
+.cm-step-thought,
+.cm-synthesis-text {
+  max-width: 62ch;
+}
+
+/* One title, ellipsised properly (items 1-2). `WorkingDocumentBuilder`
+   strips the duplicated "Working: " prefix and leaves the subtitle empty;
+   this is what stops whatever text remains from cutting mid-word — a flex
+   item needs `min-width: 0` before `text-overflow: ellipsis` can do
+   anything at all. The upstream 48-character hard truncation and "brief,
+   not the literal question" are outside this stylesheet's reach — see the
+   report. */
+.openui-header-top-left {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* A header whose title repeats the island bar's arrives with the title
+   blanked (IslandDocument.renderedText(islandTitle:)). Its empty top row
+   goes, and the subtitle becomes the card's lead line: primary colour, one
+   step above body, still well under a heading. */
+.openui-header-top:has(> .openui-header-top-left:empty):has(> .openui-header-top-right:empty) {
+  display: none;
+}
+.openui-header:has(.openui-header-top-left:empty) .openui-header-bottom {
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-body-lg);
+}
+.openui-header:not(:has(.openui-header-bottom)):has(.openui-header-top-left:empty):has(.openui-header-top-right:empty) {
+  display: none;
+}
+
+/* ── RunStatus — the progress bar and counters under the title (items 3-4) ─ */
+
+.cm-run-status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openui-space-s);
+}
+/* "Directly under the title bar" (item 3) — pull RunStatus in against the
+   header's own tighter rhythm rather than the card's generous inter-block
+   gap, which is right everywhere else but too loose between a title and
+   its own progress bar. */
+.openui-header + .cm-run-status {
+  margin-top: calc(-1 * var(--openui-space-l));
+}
+
+.cm-progress {
+  position: relative;
+  height: 3px;
+  border-radius: var(--openui-radius-full);
+  background: var(--openui-highlight-subtle);
+  overflow: hidden;
+}
+.cm-progress-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--openui-text-info-primary);
+}
+.cm-progress-active .cm-progress-fill {
+  width: 35%;
+  animation: cm-progress-sweep 1.3s ease-in-out infinite;
+}
+.cm-progress-done .cm-progress-fill {
+  width: 100%;
+  background: var(--openui-text-success-primary);
+}
+.cm-progress-error .cm-progress-fill {
+  width: 100%;
+  background: var(--openui-text-danger-primary);
+}
+@keyframes cm-progress-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(380%);
+  }
+}
+
+.cm-counters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--openui-space-l);
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-sm);
+  letter-spacing: var(--openui-text-body-sm-letter-spacing);
+}
+.cm-counter strong {
+  color: var(--openui-text-neutral-primary);
+  font-weight: 600;
+}
+.cm-counter-muted {
+  opacity: 0.75;
+}
+
+/* ── Synthesis — "Found so far" (item 5) ──────────────────────────────── */
+
+.cm-synthesis {
+  border-left: 2px solid var(--openui-border-info-emphasis);
+  background: var(--openui-info-background);
+  border-radius: 0 var(--openui-radius-m) var(--openui-radius-m) 0;
+  padding: var(--openui-space-s) var(--openui-space-m);
+  font: var(--openui-text-body-sm);
+  letter-spacing: var(--openui-text-body-sm-letter-spacing);
+  color: var(--openui-text-neutral-primary);
+  overflow-wrap: break-word;
+}
+.cm-synthesis-label {
+  color: var(--openui-text-info-primary);
+  font-weight: 600;
+}
+
+/* ── WorkFold — the closed line under an agent's answer ───────────────────
+   A footnote, not a heading: label size, muted, left-aligned, one line.
+   A thin rule above it separates it from the answer it explains. */
+
+.cm-fold {
+  border-top: 1px solid var(--openui-border-default);
+  padding-top: var(--openui-space-s);
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-sm);
+  letter-spacing: var(--openui-text-label-sm-letter-spacing);
+  text-align: left;
+}
+.cm-fold-static {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cm-fold-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--openui-space-xs);
+  width: fit-content;
+  max-width: 100%;
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--openui-radius-s);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cm-fold-summary::-webkit-details-marker {
+  display: none;
+}
+.cm-fold-summary::before {
+  content: "";
+  flex: none;
+  border-left: 5px solid currentColor;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  opacity: 0.6;
+  transition: transform 150ms ease;
+}
+.cm-fold[open] > .cm-fold-summary::before {
+  transform: rotate(90deg);
+}
+.cm-fold-summary:hover {
+  color: var(--openui-text-neutral-primary);
+}
+.cm-fold-summary:focus-visible {
+  outline: 2px solid var(--cm-accent);
+  outline-offset: 2px;
+}
+.cm-fold-body {
+  padding-top: var(--openui-space-m);
+}
+
+/* ── Timeline — the rail, the rows, the command box (items 6-14) ───────── */
+
+.cm-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--openui-space-l);
+  padding-left: 22px;
+}
+/* One continuous rail down the left; each row's dot sits on top of it with
+   a background matching the card, which is what makes the line look
+   threaded through the dots rather than stopping at each one (item 13). */
+.cm-timeline::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  bottom: 4px;
+  width: 1px;
+  background: var(--openui-border-default);
+}
+
+.cm-step {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+}
+
+.cm-step-dot {
+  position: absolute;
+  left: -22px;
+  top: 1px;
+  width: 17px;
+  height: 17px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  line-height: 1;
+  background: var(--openui-background, canvas);
+}
+.cm-step-dot-done {
+  border: 1.5px solid var(--openui-border-success-emphasis);
+  color: var(--openui-text-success-primary);
+}
+/* The filled ring the brief asks for: a solid dot with a soft halo, the
+   clearest possible difference from the plain outlined "done" tick. */
+.cm-step-dot-active {
+  border: 1.5px solid var(--openui-text-info-primary);
+  background: var(--openui-text-info-primary);
+  box-shadow: 0 0 0 3px var(--openui-info-background);
+}
+.cm-step-dot-error {
+  border: 1.5px solid var(--openui-border-danger-emphasis);
+  background: var(--openui-danger-background);
+  color: var(--openui-text-danger-primary);
+}
+.cm-step-dot-waiting {
+  border: 1.5px solid var(--openui-border-alert-emphasis);
+  background: var(--openui-alert-background);
+}
+
+.cm-step-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.cm-step-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--openui-space-m);
+  width: 100%;
+  box-sizing: border-box;
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  text-align: left;
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-body-default);
+  letter-spacing: var(--openui-text-body-default-letter-spacing);
+}
+.cm-step-header:disabled {
+  cursor: default;
+}
+
+.cm-step-title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.cm-step-tool {
+  color: var(--openui-text-neutral-secondary);
+}
+/* Right-aligned, always (item 7) — `justify-content: space-between` on the
+   header row above does the alignment; this just keeps the time from ever
+   wrapping onto its own line. */
+.cm-step-time {
+  flex: none;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-xs);
+  letter-spacing: var(--openui-text-body-xs-letter-spacing);
+  white-space: nowrap;
+}
+
+.cm-step-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openui-space-s);
+  margin-top: var(--openui-space-s);
+}
+.cm-step-thought {
+  margin: 0;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-sm);
+  letter-spacing: var(--openui-text-body-sm-letter-spacing);
+  font-style: italic;
+  overflow-wrap: break-word;
+}
+
+.cm-step-note .cm-step-dot {
+  background: none;
+  border: none;
+}
+.cm-step-note-text {
+  padding-top: 1px;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-sm);
+  letter-spacing: var(--openui-text-body-sm-letter-spacing);
+}
+
+/* The result strip — a one-line summary, not the payload (item 10); the
+   stalled-tool warning inline, in amber, as a sentence (item 14). */
+.cm-step-result {
+  border-radius: var(--openui-radius-s);
+  padding: var(--openui-space-xs) var(--openui-space-s);
+  font: var(--openui-text-body-sm);
+  letter-spacing: var(--openui-text-body-sm-letter-spacing);
+  overflow-wrap: break-word;
+}
+.cm-step-result-done,
+.cm-step-result-active {
+  background: var(--openui-highlight-subtle);
+  color: var(--openui-text-neutral-secondary);
+}
+.cm-step-result-error {
+  background: var(--openui-danger-background);
+  color: var(--openui-text-danger-primary);
+}
+.cm-step-result-waiting {
+  background: var(--openui-alert-background);
+  color: var(--openui-text-alert-primary);
+}
+
+/* The command line: one-line preview collapsed, full text in a bordered box
+   expanded (item 9), chevron at the START of that line (item 8) — the same
+   `<details>`/`::before`-triangle pattern `.cm-diff-summary` already uses
+   above, so a person sees one consistent disclosure affordance everywhere
+   on the island. */
+.cm-command {
+  min-width: 0;
+  border: 1px solid var(--openui-border-default);
+  border-radius: var(--openui-radius-m);
+  background: var(--openui-sunk-light);
+  overflow: hidden;
+}
+.cm-command-summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--openui-space-xs);
+  padding: var(--openui-space-xs) var(--openui-space-s);
+  cursor: pointer;
+  list-style: none;
+  color: var(--openui-text-neutral-primary);
+  font-family: var(--openui-font-code, ui-monospace, "SF Mono", monospace);
+  font-size: 12px;
+}
+.cm-command-summary::-webkit-details-marker {
+  display: none;
+}
+.cm-command-summary::before {
+  content: "";
+  flex: none;
+  align-self: center;
+  border-left: 5px solid currentColor;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  opacity: 0.5;
+  transition: transform 150ms ease;
+}
+.cm-command[open] > .cm-command-summary::before {
+  transform: rotate(90deg);
+}
+.cm-command-preview {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cm-command-full {
+  margin: 0;
+  padding: var(--openui-space-s);
+  border-top: 1px solid var(--openui-border-default);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  color: var(--openui-text-neutral-primary);
+  font-family: var(--openui-font-code, ui-monospace, "SF Mono", monospace);
+  font-size: 12px;
+}
+
+/* ── Tables — inset, comfortable rows, right-aligned numbers (item 19) ──── */
+
+.openui-table-container {
+  margin: var(--openui-space-2xs) 0;
+}
+.openui-table-head {
+  background: var(--openui-highlight-subtle);
+}
+.openui-table-head .openui-table-head-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--openui-text-neutral-secondary);
+}
+.openui-table-cell,
+.openui-table-head {
+  padding-top: var(--openui-space-s);
+  padding-bottom: var(--openui-space-s);
+  padding-left: var(--openui-space-m);
+  padding-right: var(--openui-space-m);
+}
+.openui-table {
+  font-size: 13px;
+}
+
+/* A short bold line directly above a table reads as its section label
+   (item 20) — best-effort: the schema has no dedicated "section label"
+   component, so this targets the one DOM shape a model-authored heading
+   above a Table actually produces (`MarkDownRenderer`'s own wrapper class,
+   immediately before `.openui-table-container`). */
+.openui-markdown-renderer:has(+ .openui-table-container) {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--openui-text-neutral-secondary);
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * Sequence and Flow — the two diagrams the sketch cannot draw (VOI-77)
+ *
+ * The owner's ruling of 2026-09-09 sends STRUCTURE to the Excalidraw sketch
+ * beside the island and keeps TIME and MOVEMENT here. Both figures are SVG
+ * drawn by their own component (no external library), so every colour below
+ * is a theme token rather than a literal: the island follows light and dark
+ * through `ThemeProvider`, which writes its tokens onto `body`, and an SVG
+ * `fill: #333` would be the one thing on the page that did not.
+ *
+ * VOI-77b — SIZE. The first pass gave both figures `viewBox` plus
+ * `width: 100%`, which sizes a figure from its container. At the owner's real
+ * 560 px island the container was WIDER than the design, so the SVG scaled up
+ * and 10.5 px text rendered at roughly 30 px; a narrower board would have
+ * scaled the same text below legibility. The components now compute a natural
+ * pixel size from their own text (`components/diagram-text.js` carries the
+ * measurements) and put it in the `width`/`height` attributes, so the scale
+ * factor is 1 in both directions. When the figure is wider than the island,
+ * `.cm-diagram-scroll` scrolls it; the type size never moves.
+ *
+ * VOI-77b — HOVER. An arrow crossing three columns is hard to follow at
+ * 1.25 px, so touching a node, an edge, a lane or a message raises it and
+ * everything it connects to and drops the rest to 40%. It is a reading aid:
+ * nothing is clickable, nothing changes, and leaving restores the figure.
+ * Implemented as React state plus the classes below — no library, no inline
+ * styles, and `pointer-events` on an invisible fat twin of each thin stroke
+ * so a 1.25 px line can be hovered at all.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+.cm-diagram {
+  border-top: 1px solid var(--openui-border-default);
+  padding-top: var(--openui-space-m);
+}
+
+/*
+ * The scroller, and why the figure carries NO width rule of its own.
+ *
+ * `max-width: 100%` was tried first and measured wrong. A replaced element
+ * sized by its `width` attribute still resolves a percentage max-width
+ * against the available width, so a 699 px figure inside a 510 px content
+ * column rendered at 510 — scaled to 0.73, the same defect as VOI-77's
+ * `width: 100%` only in the other direction. Measured 2026-09-09 on the built
+ * bundle at a 560 px viewport: `width` attribute 699.4,
+ * `getBoundingClientRect().width` 510.
+ *
+ * So the figure gets no width or height rule and keeps the attributes its
+ * component computed. `.cm-diagram-canvas` shrink-wraps to that natural width
+ * (`width: max-content`) but never goes narrower than the island
+ * (`min-width: 100%`), and the overflow lands on `.cm-diagram-scroll`. A
+ * figure wider than the island scrolls; a narrower one sits at its own size.
+ * Neither case changes the type size, which is the point.
+ */
+.cm-diagram-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.cm-diagram-canvas {
+  width: max-content;
+  min-width: 100%;
+}
+
+.cm-seq,
+.cm-flow {
+  display: block;
+  overflow: visible;
+}
+
+/* ── Hover: dim, and raise ────────────────────────────────────────────── */
+
+.cm-flow-node-g,
+.cm-flow-edge-g,
+.cm-seq-lane-g,
+.cm-seq-msg-g {
+  transition: opacity 120ms ease;
+}
+
+.cm-flow-node-g .cm-flow-node,
+.cm-flow-edge-g .cm-flow-edge,
+.cm-flow-edge-g .cm-flow-head,
+.cm-seq-lane-g .cm-seq-lane-box,
+.cm-seq-msg-g .cm-seq-arrow,
+.cm-seq-msg-g .cm-seq-head,
+.cm-seq-msg-g .cm-seq-label {
+  transition:
+    stroke 120ms ease,
+    fill 120ms ease,
+    stroke-width 120ms ease;
+}
+
+.is-dim {
+  opacity: 0.4;
+}
+
+/*
+ * A dimmed part of a Flow or Sequence stays readable. Opacity 0.4 on the
+ * whole group took the muted text to about 1.8:1 on the island background,
+ * and a hand run showed dimmed boxes as nearly blank. The group now keeps
+ * full opacity. The de-emphasis comes from colour: the title takes the
+ * secondary text colour (about 5.5:1 in light mode and 7:1 in dark mode, from
+ * the theme tokens), the tile fill goes, and the box border moves to the
+ * stronger interactive border so the box outline stays visible. Only the
+ * strokes and arrowheads, which carry no text, fade.
+ *
+ * A frame's lit state must stay clearly stronger than the dim state. Once the
+ * dim state kept full opacity, a lit node differed from a dimmed one only by
+ * its tile fill and a 1.5 px accent stroke, and a hand run (2026-11-18) showed
+ * no visible highlight at island zoom. So a lit node takes an accent-tinted
+ * fill, a 2.5 px accent stroke and a bold label, and a lit edge or message is
+ * drawn thicker in the accent colour. Dimmed strokes and arrowheads fade
+ * further, so the lit path stands out, while dimmed text stays readable.
+ */
+.cm-flow-node-g.is-dim,
+.cm-flow-edge-g.is-dim,
+.cm-seq-lane-g.is-dim,
+.cm-seq-msg-g.is-dim {
+  opacity: 1;
+}
+
+.cm-flow-node-g.is-dim .cm-flow-node,
+.cm-seq-lane-g.is-dim .cm-seq-lane-box {
+  fill: transparent;
+  stroke: var(--openui-border-interactive);
+}
+
+.cm-flow-node-g.is-dim .cm-flow-node-label,
+.cm-flow-node-g.is-dim .cm-flow-node-detail,
+.cm-flow-edge-g.is-dim .cm-flow-edge-label,
+.cm-seq-lane-g.is-dim .cm-seq-lane,
+.cm-seq-msg-g.is-dim .cm-seq-label {
+  fill: var(--openui-text-neutral-secondary);
+}
+
+.cm-flow-edge-g.is-dim .cm-flow-edge,
+.cm-flow-edge-g.is-dim .cm-flow-head,
+.cm-seq-msg-g.is-dim .cm-seq-arrow,
+.cm-seq-msg-g.is-dim .cm-seq-head {
+  opacity: 0.3;
+}
+
+.cm-flow-node-g.is-lit .cm-flow-node,
+.cm-seq-lane-g.is-lit .cm-seq-lane-box {
+  stroke: var(--cm-accent);
+  stroke-width: 2.5;
+  fill: color-mix(in oklab, var(--cm-accent) 24%, var(--openui-background));
+}
+
+.cm-flow-node-g.is-lit .cm-flow-node-label,
+.cm-seq-lane-g.is-lit .cm-seq-lane {
+  fill: var(--openui-text-neutral-primary);
+  font-weight: 700;
+}
+
+.cm-flow-node-g.is-lit .cm-flow-node-detail {
+  fill: var(--openui-text-neutral-primary);
+}
+
+.cm-flow-edge-g.is-lit .cm-flow-edge,
+.cm-seq-msg-g.is-lit .cm-seq-arrow {
+  stroke: var(--cm-accent);
+  stroke-width: 3;
+}
+
+.cm-flow-edge-g.is-lit .cm-flow-head,
+.cm-seq-msg-g.is-lit .cm-seq-head {
+  fill: var(--cm-accent);
+}
+
+.cm-flow-edge-g.is-lit .cm-flow-edge-label {
+  fill: var(--cm-accent);
+  font-weight: 700;
+}
+
+.cm-flow-edge-g.is-lit .cm-flow-edge-chip {
+  stroke: var(--cm-accent);
+  stroke-width: 1.5;
+}
+
+.cm-seq-msg-g.is-lit .cm-seq-label {
+  fill: var(--cm-accent);
+  font-weight: 700;
+}
+
+/*
+ * The hit areas. A 1.25 px stroke is not something a pointer can find, so each
+ * arrow is drawn twice: once visibly, once as a 14 px transparent stroke that
+ * takes the pointer events. The visible strokes take none, so the fat twin is
+ * always the thing being hovered.
+ */
+.cm-flow-hit,
+.cm-seq-hit {
+  stroke: transparent;
+  stroke-width: 14;
+  fill: none;
+  pointer-events: stroke;
+}
+
+.cm-flow-edge,
+.cm-flow-head,
+.cm-flow-edge-label,
+.cm-seq-arrow,
+.cm-seq-head,
+.cm-seq-label {
+  pointer-events: none;
+}
+
+.cm-flow-node,
+.cm-flow-node-label,
+.cm-flow-node-detail,
+.cm-flow-edge-chip,
+.cm-seq-lane-box,
+.cm-seq-lane {
+  pointer-events: all;
+}
+
+/* ── Sequence ─────────────────────────────────────────────────────────── */
+
+/*
+ * The lane header is a box (VOI-77b). It matches the reference, and it gives
+ * the hover a target with real area — a bare word is two pixels tall to aim at.
+ */
+.cm-seq-lane-box {
+  fill: var(--cm-tile);
+  stroke: var(--openui-border-default);
+  stroke-width: 1;
+}
+
+.cm-seq-lane {
+  fill: var(--openui-text-neutral-primary);
+  font: var(--openui-text-label-sm-heavy);
+  font-size: 11px;
+}
+
+/* Dashed, because a lifeline is where a participant COULD act, not a thing
+   that is happening; the arrows are the solid lines. */
+.cm-seq-lifeline {
+  stroke: var(--openui-border-default);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.cm-seq-arrow {
+  stroke: var(--openui-text-neutral-primary);
+  stroke-width: 1.25;
+  fill: none;
+}
+
+.cm-seq-head {
+  fill: var(--openui-text-neutral-primary);
+}
+
+.cm-seq-label {
+  fill: var(--openui-text-neutral-primary);
+  font: var(--openui-text-label-sm);
+  font-size: 10.5px;
+}
+
+/* The wait itself. The band is the one tinted object in the figure, on the
+   same `--cm-tile` ground the Stat tiles use, so a reader's eye lands on the
+   time rather than on the arrow that started it. */
+.cm-seq-band {
+  fill: var(--openui-sunk);
+  stroke: var(--openui-border-default);
+  stroke-width: 0.75;
+}
+
+.cm-seq-tick {
+  stroke: var(--openui-border-default);
+  stroke-width: 1;
+}
+
+.cm-seq-duration {
+  fill: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-numbers-sm);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The time column (VOI-77b). It appears only when a message states a duration,
+ * and it prints the clock reading at that step — the durations parsed and
+ * summed in order. A duration that cannot be parsed is printed as written and
+ * shown in the secondary colour, because it is a quotation rather than a sum.
+ */
+.cm-seq-time-rule {
+  stroke: var(--openui-border-default);
+  stroke-width: 1;
+}
+
+.cm-seq-time-head {
+  fill: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-xs);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cm-seq-time {
+  fill: var(--openui-text-neutral-primary);
+  font: var(--openui-text-numbers-sm);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cm-seq-time-raw {
+  fill: var(--openui-text-neutral-secondary);
+  font-style: italic;
+}
+
+/* A message naming a lane that does not exist. Drawn in place, in the alert
+   colours, rather than dropped — see `layOutSequence`'s comment. */
+.cm-seq-warn-bg {
+  fill: var(--openui-alert-background);
+}
+
+.cm-seq-warn {
+  fill: var(--openui-text-alert-primary);
+  font: var(--openui-text-label-sm);
+  font-size: 10.5px;
+}
+
+/*
+ * A message that never arrives (J-A1): the arrow stops at the middle of its
+ * span and ends in a cross, both in the error ink (`--cm-danger`, which has a
+ * light and a dark value). The label keeps its own colour, so the words stay
+ * readable and the ink only marks the part that is not delivered.
+ */
+.cm-seq-msg-g.is-lost .cm-seq-arrow {
+  stroke: var(--cm-danger);
+  stroke-dasharray: 5 3;
+}
+
+.cm-seq-lost {
+  stroke: var(--cm-danger);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.cm-loop-failing .cm-seq-msg-g.is-lost.is-lit .cm-seq-arrow {
+  stroke: var(--cm-danger);
+}
+
+/*
+ * Each lane's state (J-A3): a small pill under the lane header, in the figure's
+ * own ink. The pill whose text changed on this frame takes the accent ring, so
+ * the eye lands on what just changed. A new text fades in over 160 ms.
+ */
+.cm-seq-state-g {
+  animation: cm-seq-state-in 160ms ease-out both;
+}
+
+.cm-seq-state-box {
+  fill: var(--openui-sunk);
+  stroke: var(--openui-border-default);
+  stroke-width: 1;
+}
+
+.cm-seq-state {
+  fill: var(--openui-text-neutral-primary);
+  font-family: var(--openui-font-code, ui-monospace, "SF Mono", monospace);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+.cm-seq-state-g.is-changed .cm-seq-state-box {
+  stroke: var(--cm-accent);
+  stroke-width: 1.5;
+  fill: color-mix(in oklab, var(--cm-accent) 12%, var(--openui-background));
+}
+
+@keyframes cm-seq-state-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/*
+ * The chip that travels with a message (J-A2). It is an accent pill on the
+ * arrow's line, 15 px high with 10.5 px text, the same size at every island
+ * width (the figure is drawn at natural size). It slides from the sender's lane
+ * to the receiver's in `--cm-travel-ms` and fades in and out at the two ends,
+ * so the arrowhead and the cross underneath show once it has gone. Under
+ * reduced motion there is no slide: the chip sits at the middle of the arrow.
+ */
+.cm-seq-travel {
+  animation: cm-seq-travel var(--cm-travel-ms, 700ms) cubic-bezier(0.45, 0, 0.55, 1) both;
+  pointer-events: none;
+}
+
+.cm-seq-travel-chip {
+  fill: var(--cm-accent);
+  stroke: var(--openui-background);
+  stroke-width: 1.5;
+  paint-order: stroke;
+}
+
+.cm-seq-travel.is-lost .cm-seq-travel-chip {
+  fill: var(--cm-danger);
+}
+
+.cm-seq-travel-text {
+  fill: var(--openui-background);
+  font-family: var(--openui-font-code, ui-monospace, "SF Mono", monospace);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+@keyframes cm-seq-travel {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  10% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(var(--cm-travel-dx, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-seq-travel {
+    animation: none;
+    opacity: 1;
+    transform: translateX(calc(var(--cm-travel-dx, 0px) / 2));
+  }
+
+  .cm-seq-state-g {
+    animation: none;
+  }
+}
+
+/* ── Flow ─────────────────────────────────────────────────────────────── */
+
+/*
+ * The group frame and its eyebrow (VOI-77b). Dashed, because the frame is a
+ * label for what the boxes are collectively, not another box in the figure;
+ * the eyebrow is tracked and uppercase for the same reason `.cm-tag` is —
+ * so a two-word name reads as a heading rather than as a node.
+ */
+.cm-flow-frame {
+  fill: none;
+  stroke: var(--openui-border-default);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+.cm-flow-eyebrow {
+  fill: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-xs-heavy);
+  font-size: 9.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.cm-flow-node {
+  fill: var(--cm-tile);
+  stroke: var(--openui-border-default);
+  stroke-width: 1;
+}
+
+.cm-flow-node-label {
+  fill: var(--openui-text-neutral-primary);
+  font: var(--openui-text-label-sm-heavy);
+  font-size: 11px;
+}
+
+/* The subtitle. Muted and one step down, so the title still carries the box. */
+.cm-flow-node-detail {
+  fill: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-sm);
+  font-size: 10.5px;
+}
+
+/*
+ * The four tones, the same four `TaggedItem` has and for the same purpose:
+ * accent is "this is the one the change touched", not "this is important".
+ * Only the border and the fill move — the title stays the primary colour, so
+ * a toned node is no harder to read than a neutral one.
+ */
+.cm-flow-node-accent .cm-flow-node {
+  stroke: var(--cm-accent);
+  fill: color-mix(in oklab, var(--cm-accent) 10%, var(--openui-background));
+}
+
+.cm-flow-node-warning .cm-flow-node {
+  stroke: var(--cm-warning);
+  fill: color-mix(in oklab, var(--cm-warning) 10%, var(--openui-background));
+}
+
+.cm-flow-node-good .cm-flow-node {
+  stroke: var(--cm-good);
+  fill: color-mix(in oklab, var(--cm-good) 10%, var(--openui-background));
+}
+
+.cm-flow-edge {
+  stroke: var(--openui-border-interactive);
+  stroke-width: 1.25;
+}
+
+.cm-flow-head {
+  fill: var(--openui-border-interactive);
+}
+
+/* An edge that runs right to left is a return path, and dashing it is what
+   stops a reader tracing it as part of the forward journey. */
+.cm-flow-edge-back .cm-flow-edge {
+  stroke-dasharray: 3 3;
+}
+
+/* SVG text has no background, so a label sitting on a crossing edge would be
+   unreadable; the chip is the card's own ground, not a tint. */
+.cm-flow-edge-chip {
+  fill: var(--openui-background, canvas);
+  stroke: var(--openui-border-default);
+  stroke-width: 0.75;
+}
+
+.cm-flow-edge-label {
+  fill: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-sm);
+  font-size: 10.5px;
+}
+
+/*
+ * Regions (FlowGroup, 2026-11-28). A boundary is a faint tinted area with a
+ * solid hairline: where a set of nodes runs. A trust boundary is a dashed
+ * line in the danger ink with no fill: the line itself is the point, and
+ * every arrow across it is a crossing to check. Both labels are small caps,
+ * like the figure's own eyebrow, so a region's name never reads as a node.
+ */
+.cm-flow-region-box {
+  fill: color-mix(in oklab, var(--openui-text-neutral-primary) 3.5%, transparent);
+  stroke: var(--openui-border-interactive);
+  stroke-width: 1;
+}
+.cm-flow-region-label {
+  fill: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-xs-heavy);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.cm-flow-region-trust .cm-flow-region-box {
+  fill: color-mix(in oklab, var(--cm-danger) 4%, transparent);
+  stroke: var(--cm-danger);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.cm-flow-region-trust .cm-flow-region-label {
+  fill: var(--cm-danger);
+}
+
+/*
+ * Change marks (2026-11-28): how a part differs from another version of the
+ * same figure. Each mark has a glyph as well as an ink, so it never rests on
+ * colour alone: added is "+" in the success ink, removed is "−" in the danger
+ * ink with a dashed outline and a struck-through label, changed is "~" in the
+ * alert ink. "same" drops the tile fill so the changed parts stand out. A
+ * frame's lit and dim states still win over these (higher specificity).
+ */
+.cm-flow-change-added .cm-flow-node {
+  stroke: var(--cm-good);
+  stroke-width: 1.75;
+  fill: color-mix(in oklab, var(--cm-good) 12%, var(--openui-background));
+}
+.cm-flow-change-removed .cm-flow-node {
+  stroke: var(--cm-danger);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  fill: color-mix(in oklab, var(--cm-danger) 6%, var(--openui-background));
+}
+.cm-flow-change-removed .cm-flow-node-label,
+.cm-flow-change-removed .cm-flow-node-detail,
+.cm-flow-edge-g.cm-flow-change-removed .cm-flow-edge-label {
+  text-decoration: line-through;
+}
+.cm-flow-change-changed .cm-flow-node {
+  stroke: var(--cm-warning);
+  stroke-width: 1.75;
+  fill: color-mix(in oklab, var(--cm-warning) 12%, var(--openui-background));
+}
+.cm-flow-change-same .cm-flow-node {
+  fill: transparent;
+}
+.cm-flow-change-added .cm-flow-node-cap { stroke: var(--cm-good); }
+.cm-flow-change-removed .cm-flow-node-cap { stroke: var(--cm-danger); }
+.cm-flow-change-changed .cm-flow-node-cap { stroke: var(--cm-warning); }
+
+.cm-flow-edge-g.cm-flow-change-added .cm-flow-edge {
+  stroke: var(--cm-good);
+  stroke-width: 1.75;
+}
+.cm-flow-edge-g.cm-flow-change-added .cm-flow-head { fill: var(--cm-good); }
+.cm-flow-edge-g.cm-flow-change-removed .cm-flow-edge {
+  stroke: var(--cm-danger);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.cm-flow-edge-g.cm-flow-change-removed .cm-flow-head { fill: var(--cm-danger); }
+.cm-flow-edge-g.cm-flow-change-changed .cm-flow-edge {
+  stroke: var(--cm-warning);
+  stroke-width: 1.75;
+}
+.cm-flow-edge-g.cm-flow-change-changed .cm-flow-head { fill: var(--cm-warning); }
+.cm-flow-edge-g.cm-flow-change-added .cm-flow-edge-chip { stroke: var(--cm-good); }
+.cm-flow-edge-g.cm-flow-change-removed .cm-flow-edge-chip { stroke: var(--cm-danger); stroke-dasharray: 3 2; }
+.cm-flow-edge-g.cm-flow-change-changed .cm-flow-edge-chip { stroke: var(--cm-warning); }
+.cm-flow-edge-g.cm-flow-change-added .cm-flow-edge-label,
+.cm-flow-edge-g.cm-flow-change-removed .cm-flow-edge-label,
+.cm-flow-edge-g.cm-flow-change-changed .cm-flow-edge-label {
+  fill: var(--openui-text-neutral-primary);
+}
+
+/* The badge: a solid dot in the change's ink with the glyph knocked out in
+   the card's ground. */
+.cm-flow-badge-dot {
+  stroke: var(--openui-background, canvas);
+  stroke-width: 1.5;
+}
+.cm-flow-change-added .cm-flow-badge-dot { fill: var(--cm-good); }
+.cm-flow-change-removed .cm-flow-badge-dot { fill: var(--cm-danger); }
+.cm-flow-change-changed .cm-flow-badge-dot { fill: var(--cm-warning); }
+.cm-flow-badge-glyph {
+  fill: var(--openui-background, canvas);
+  font: 700 11px var(--openui-font-numbers);
+  pointer-events: none;
+}
+
+.cm-flow-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--openui-space-m, 12px);
+  margin: var(--openui-space-xs, 4px) 0 0;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-xs);
+}
+.cm-flow-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.cm-flow-legend-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  color: var(--openui-background, canvas);
+  font: 700 10.5px/1 var(--openui-font-numbers);
+}
+.cm-flow-legend-item.cm-flow-change-added .cm-flow-legend-glyph { background: var(--cm-good); }
+.cm-flow-legend-item.cm-flow-change-removed .cm-flow-legend-glyph { background: var(--cm-danger); }
+.cm-flow-legend-item.cm-flow-change-changed .cm-flow-legend-glyph { background: var(--cm-warning); }
+
+/*
+ * Flowchart shapes (2026-11-28). The diamond, the terminals and the cylinder
+ * are drawn with the same `.cm-flow-node` class as a box, so tone, hover,
+ * frame lighting and dimming all apply to them unchanged. The cylinder's
+ * front lip and the end terminal's inner ring are `.cm-flow-node-cap`, a
+ * stroke that follows the node's own ink in every state.
+ */
+.cm-flow-node-cap {
+  fill: none;
+  stroke: var(--openui-border-default);
+  stroke-width: 1;
+}
+.cm-flow-node-accent .cm-flow-node-cap { stroke: var(--cm-accent); }
+.cm-flow-node-warning .cm-flow-node-cap { stroke: var(--cm-warning); }
+.cm-flow-node-good .cm-flow-node-cap { stroke: var(--cm-good); }
+.cm-flow-node-g.is-lit .cm-flow-node-cap { stroke: var(--cm-accent); stroke-width: 1.5; }
+.cm-flow-node-g.is-dim .cm-flow-node-cap { stroke: var(--openui-border-interactive); }
+
+/* A decision's diamond takes a slightly stronger border than a box, so the
+   question reads as the place the path splits. */
+.cm-flow-shape-decision .cm-flow-node {
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+
+/*
+ * A decision's answers. The chip is a pill with heavier text, so "yes" and
+ * "no" read as the names of the two ways out, not as data in transit.
+ */
+.cm-flow-branch .cm-flow-edge-chip {
+  stroke: var(--openui-text-neutral-secondary);
+  stroke-width: 1;
+}
+.cm-flow-branch .cm-flow-edge-label {
+  fill: var(--openui-text-neutral-primary);
+  font: var(--openui-text-label-sm-heavy);
+  font-size: 10.5px;
+}
+
+/* The branch a frame did not take: fainter than the rest of the dimmed
+   figure, dashed, with its label still legible enough to say what it was. */
+.cm-flow-edge-g.is-untaken .cm-flow-edge {
+  stroke-dasharray: 2 4;
+  opacity: 0.25;
+}
+.cm-flow-edge-g.is-untaken .cm-flow-head {
+  opacity: 0.2;
+}
+.cm-flow-edge-g.is-untaken .cm-flow-edge-chip {
+  stroke-dasharray: 2 2;
+  opacity: 0.6;
+}
+.cm-flow-edge-g.is-untaken .cm-flow-edge-label {
+  fill: var(--openui-text-neutral-secondary);
+  opacity: 0.7;
+}
+
+/* An edge naming a node that does not exist. Under the figure, because an
+   unresolved edge has no position on the canvas and inventing one would be
+   the same guess the schema exists to prevent. */
+.cm-diagram-warning {
+  margin: var(--openui-space-xs) 0 0;
+  color: var(--openui-text-alert-primary);
+  font: var(--openui-text-body-xs);
+}
+
+/* ── Loop (VOI-135) ───────────────────────────────────────────────────── */
+
+/*
+ * One figure, played frame by frame. The figure's own classes do all the
+ * drawing — a frame drives the SAME `.is-lit` / `.is-dim` states a hover
+ * drives, so a lit box in a loop and a hovered box in a flow look identical
+ * and a reader only has one emphasis to learn.
+ *
+ * What is new here is the chrome around it: the dashed frame and its eyebrow
+ * (Flow's group frame, in HTML rather than SVG, because the controls under the
+ * figure are real form elements and not paths), the speaker button, the
+ * scrubber and the caption line.
+ */
+/* The eyebrow hangs 7px above the dashed rule, so the loop keeps that much
+   room of its own — otherwise the label is clipped by whatever sits above. */
+.cm-loop {
+  margin-top: var(--openui-space-m);
+  padding-top: 8px;
+}
+
+.cm-loop-frame {
+  position: relative;
+  border: 1px dashed var(--openui-border-default);
+  border-radius: 8px;
+  padding: var(--openui-space-m);
+}
+
+/* Sits ON the dashed rule, the way a legend sits on a fieldset — the same
+   tracked small caps as `.cm-flow-eyebrow`, so the two name figures alike. */
+.cm-loop-eyebrow {
+  position: absolute;
+  top: -7px;
+  left: 12px;
+  padding: 0 6px;
+  background-color: var(--openui-background, canvas);
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-xs-heavy);
+  font-size: 9.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  /* A legend is one line: a long title is cut, never wrapped over the figure. */
+  max-width: calc(100% - 36px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The figure already sits inside the loop's frame, so it drops the rule and
+   the top padding `.cm-diagram` carries when it stands on its own. */
+.cm-loop-figure > .cm-diagram {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.cm-loop-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--openui-space-s);
+  margin-top: var(--openui-space-s);
+}
+
+/*
+ * The one button an island carries (the ruling of 2026-09-13). It is drawn as
+ * a control rather than as a quiet link precisely because pressing it is a
+ * turn: everything else on the board reads, this one speaks.
+ */
+.cm-loop-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  appearance: none;
+  margin: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--cm-accent);
+  border-radius: 999px;
+  background-color: color-mix(in oklab, var(--cm-accent) 10%, var(--openui-background));
+  color: var(--cm-accent);
+  font: var(--openui-text-label-sm-heavy);
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.cm-loop-play:hover {
+  background-color: color-mix(in oklab, var(--cm-accent) 18%, var(--openui-background));
+}
+
+.cm-loop-play[aria-pressed="true"] {
+  background-color: var(--cm-accent);
+  color: var(--openui-background);
+}
+
+.cm-loop-play:focus-visible {
+  outline: 2px solid var(--cm-accent);
+  outline-offset: 2px;
+}
+
+.cm-loop-play-icon {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  fill: currentColor;
+}
+
+.cm-loop-slider {
+  flex: 1 1 auto;
+  min-width: 72px;
+  accent-color: var(--cm-accent);
+  cursor: pointer;
+}
+
+.cm-loop-count {
+  flex: none;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* What is in flight at this frame: a small label and a chip in the accent,
+   sitting under the figure the thing moves across. Drawn only when the frame
+   names something, so the frames that move nothing keep their spacing. */
+.cm-loop-carries-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 2px;
+}
+
+.cm-loop-carries-label {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--openui-text-neutral-secondary);
+}
+
+.cm-loop-carries {
+  font-family: var(--openui-font-code, ui-monospace, "SF Mono", monospace);
+  font-size: 11px;
+  padding: 1px 8px;
+  border-radius: 9px;
+  background: var(--cm-accent);
+  color: var(--openui-background);
+}
+
+/* The caption is the spoken line; the readout is the number beside it, in the
+   accent and tabular so the digits do not shuffle from frame to frame. */
+.cm-loop-caption {
+  display: flex;
+  align-items: baseline;
+  gap: var(--openui-space-s);
+  margin: var(--openui-space-s) 0 0;
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-body-sm);
+}
+
+.cm-loop-caption-text {
+  flex: 1 1 auto;
+}
+
+.cm-loop-readout {
+  flex: none;
+  color: var(--cm-accent);
+  font: var(--openui-text-label-sm-heavy);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── C4: the answer's marks on a paused frame ───────────────────────────
+   `markFrame` rings what the spoken answer is about: a node, an edge, a
+   readout part or the in-flight chip. The ring sits OUTSIDE the element, in
+   the mark colour, so the frame's own lit ink stays readable underneath and
+   the two never look the same. A marked part that the frame dims keeps its
+   text at full contrast. One short label may sit beside the first marked
+   element. Under reduced motion the ring is still: no fade. */
+.cm-loop-mark-ring {
+  fill: none;
+  stroke: var(--cm-mark);
+  stroke-width: 2;
+  animation: cm-loop-mark-in 180ms ease-out both;
+}
+
+path.cm-loop-mark-ring {
+  stroke: var(--cm-mark-soft);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.cm-flow-node-g.is-marked .cm-flow-node-label,
+.cm-flow-node-g.is-marked .cm-flow-node-detail,
+.cm-flow-edge-g.is-marked .cm-flow-edge-label,
+.cm-seq-lane-g.is-marked .cm-seq-lane,
+.cm-seq-msg-g.is-marked .cm-seq-label {
+  fill: var(--openui-text-neutral-primary);
+}
+
+.cm-flow-edge-g.is-marked .cm-flow-edge,
+.cm-flow-edge-g.is-marked .cm-flow-head,
+.cm-seq-msg-g.is-marked .cm-seq-arrow,
+.cm-seq-msg-g.is-marked .cm-seq-head {
+  opacity: 1;
+}
+
+.cm-loop-mark-label {
+  animation: cm-loop-mark-in 180ms ease-out both;
+}
+
+.cm-loop-mark-chip {
+  fill: var(--cm-mark-chip);
+  stroke: var(--cm-mark);
+  stroke-width: 1;
+}
+
+.cm-loop-mark-text {
+  fill: var(--openui-text-neutral-primary);
+  font: var(--openui-text-label-sm-heavy);
+  font-size: 11px;
+}
+
+span.cm-loop-mark-label {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 7px;
+  border: 1px solid var(--cm-mark);
+  border-radius: 4px;
+  background: var(--cm-mark-chip);
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-label-sm-heavy);
+  font-size: 11px;
+  line-height: 17px;
+  white-space: nowrap;
+}
+
+.cm-loop-readout-part.is-marked {
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px var(--cm-mark);
+  padding: 0 3px;
+}
+
+.cm-loop-carries.is-marked {
+  box-shadow:
+    0 0 0 2px var(--openui-background),
+    0 0 0 4px var(--cm-mark);
+}
+
+@keyframes cm-loop-mark-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-loop-mark-ring,
+  .cm-loop-mark-label {
+    animation: none;
+  }
+}
+
+/* geui#173 (hand run 5): the step where the old flow fails. The lit parts of
+   that frame take the error colour, and the failure sentence sits under the
+   caption in the same colour. */
+.cm-loop-failing .cm-flow-node-g.is-lit .cm-flow-node {
+  stroke: var(--cm-danger);
+  stroke-width: 2;
+  fill: color-mix(in oklab, var(--cm-danger) 12%, var(--openui-background));
+}
+
+.cm-loop-failing .cm-flow-edge-g.is-lit .cm-flow-edge {
+  stroke: var(--cm-danger);
+  stroke-width: 2;
+}
+
+.cm-loop-failing .cm-flow-edge-g.is-lit .cm-flow-head {
+  fill: var(--cm-danger);
+}
+
+.cm-loop-failing .cm-seq-lane-g.is-lit .cm-seq-lane-box,
+.cm-loop-failing .cm-seq-msg-g.is-lit .cm-seq-arrow {
+  stroke: var(--cm-danger);
+}
+
+.cm-loop-failure {
+  margin: 4px 0 0;
+  color: var(--cm-danger);
+  font: var(--openui-text-label-sm-heavy);
+}
+
+/* ── Variants (VOI-136) ───────────────────────────────────────────────── */
+
+/*
+ * Two to four states of one figure, under a switch.
+ *
+ * The chrome is deliberately the Loop's chrome: the same dashed frame and the
+ * same eyebrow, because a Variants is the same kind of thing — one figure the
+ * reader is being walked around, rather than a new picture per state. What is
+ * new is the switch row, drawn as a segmented control so the states read as
+ * alternatives to each other and not as links to somewhere else.
+ */
+.cm-variants {
+  margin-top: var(--openui-space-m);
+  padding-top: 8px;
+}
+
+.cm-variants-frame {
+  position: relative;
+  border: 1px dashed var(--openui-border-default);
+  border-radius: 8px;
+  padding: var(--openui-space-m);
+}
+
+.cm-variants-eyebrow {
+  position: absolute;
+  top: -7px;
+  left: 12px;
+  padding: 0 6px;
+  background-color: var(--openui-background, canvas);
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-xs-heavy);
+  font-size: 9.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.cm-variants-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--openui-space-s);
+  margin-bottom: var(--openui-space-s);
+}
+
+/* A segmented control: one ground, the chosen segment raised out of it. */
+.cm-variants-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background-color: var(--openui-background-neutral-subtle, color-mix(in oklab, currentColor 6%, transparent));
+}
+
+.cm-variants-tab {
+  appearance: none;
+  margin: 0;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-sm-heavy);
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.cm-variants-tab:hover {
+  color: var(--openui-text-neutral-primary);
+}
+
+.cm-variants-tab[aria-selected="true"] {
+  background-color: color-mix(in oklab, var(--cm-accent) 14%, var(--openui-background));
+  color: var(--cm-accent);
+}
+
+.cm-variants-tab:focus-visible {
+  outline: 2px solid var(--cm-accent);
+  outline-offset: 1px;
+}
+
+/* Both states at once; a shared top keeps a shared time scale readable. */
+.cm-variants-pair {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--openui-space-m);
+}
+
+.cm-variants-pane {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* The pane whose walk Ada is narrating. */
+.cm-variants-pane-walking {
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--cm-accent) 45%, transparent);
+}
+
+.cm-variants-pane-name {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-xs-heavy);
+  font-size: 9.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* The figure already sits inside the block's frame, so it drops the rule and
+   the top padding `.cm-diagram` carries when it stands on its own. */
+.cm-variants-body > .cm-diagram,
+.cm-variants-pane > .cm-diagram {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* An HTML mockup state (question loop): its own sandboxed document, at a fixed
+   height so the switch does not jump between states. */
+.cm-variants-mockup {
+  display: block;
+  width: 100%;
+  height: 260px;
+  border: 1px solid var(--openui-border-default);
+  border-radius: 6px;
+  background-color: #fff;
+}
+
+/* A real screen (geui#369): at its natural size, set by the block once the
+   document has loaded; wider than the card, it scrolls inside the block. */
+.cm-variants-mockup-scroll {
+  max-width: 100%;
+  overflow: auto;
+}
+
+/* The screen brings its own background; the card shows around it. */
+.cm-variants-mockup.cm-variants-mockup-natural {
+  max-width: none;
+  border: 0;
+  background-color: transparent;
+}
+
+/* With `choose` set: picks the shown state as the question's answer. */
+.cm-variants-choose {
+  appearance: none;
+  margin-top: var(--openui-space-s);
+  padding: 4px 12px;
+  border: 1px solid var(--cm-accent);
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--cm-accent);
+  font: var(--openui-text-label-sm-heavy);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.cm-variants-choose:disabled {
+  border-color: transparent;
+  background-color: color-mix(in oklab, var(--cm-accent) 14%, var(--openui-background));
+  cursor: default;
+}
+
+.cm-variants-choose:focus-visible {
+  outline: 2px solid var(--cm-accent);
+  outline-offset: 1px;
+}
+
+/* A narrow island stacks the pair rather than squeezing it. */
+@media (max-width: 460px) {
+  .cm-variants-pair {
+    flex-direction: column;
+  }
+}
+
+/* ── Reveal (VOI-137) ─────────────────────────────────────────────────── */
+
+/*
+ * Ask first, then show.
+ *
+ * The block is drawn with a solid edge and a ground of its own rather than the
+ * dashed frame a figure gets, because it is not a figure: it is the one place
+ * on the board that asks the reader for something. The gated half keeps its
+ * `hidden` attribute and stays in the DOM, so the reveal is a change of
+ * visibility rather than a change of document.
+ */
+.cm-reveal {
+  margin-top: var(--openui-space-m);
+  padding: var(--openui-space-m);
+  border: 1px solid var(--openui-border-default);
+  border-radius: 8px;
+  background-color: var(--cm-tile);
+}
+
+.cm-reveal-question {
+  margin: 0 0 var(--openui-space-s);
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-body-sm-heavy);
+}
+
+/* The ask row: the question, and the two things that can be done with it
+   before any choice is on screen — hear it, or give up and see the choices. */
+.cm-reveal-ask {
+  display: flex;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.cm-reveal-say,
+.cm-reveal-show {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  appearance: none;
+  margin: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--cm-accent);
+  border-radius: 999px;
+  background-color: color-mix(in oklab, var(--cm-accent) 10%, var(--openui-background));
+  color: var(--cm-accent);
+  font: var(--openui-text-label-sm-heavy);
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.cm-reveal-say:hover,
+.cm-reveal-show:hover {
+  background-color: color-mix(in oklab, var(--cm-accent) 18%, var(--openui-background));
+}
+
+.cm-reveal-say:focus-visible,
+.cm-reveal-show:focus-visible {
+  outline: 2px solid var(--cm-accent);
+  outline-offset: 2px;
+}
+
+/* Showing the choices is the quieter of the two: the reader is meant to try
+   the question first, so the button that skips that reads as a way out. */
+.cm-reveal-show {
+  border-color: var(--openui-border-default);
+  background-color: var(--openui-background, canvas);
+  color: var(--openui-text-neutral-secondary);
+}
+
+.cm-reveal-show:hover {
+  border-color: var(--cm-accent);
+  background-color: var(--openui-background, canvas);
+  color: var(--cm-accent);
+}
+
+.cm-reveal-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cm-reveal-choice {
+  appearance: none;
+  margin: 0;
+  padding: 5px 12px;
+  border: 1px solid var(--openui-border-default);
+  border-radius: 999px;
+  background-color: var(--openui-background, canvas);
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-label-sm);
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.cm-reveal-choice:hover:not(:disabled) {
+  border-color: var(--cm-accent);
+  color: var(--cm-accent);
+}
+
+.cm-reveal-choice:focus-visible {
+  outline: 2px solid var(--cm-accent);
+  outline-offset: 2px;
+}
+
+/* Locked, not gone: after the press the choices are still readable, because
+   what the reader said is half of what the verdict is about. */
+.cm-reveal-choice:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.cm-reveal-choice.is-chosen {
+  border-color: var(--cm-accent);
+  color: var(--cm-accent);
+  font: var(--openui-text-label-sm-heavy);
+  font-size: 11.5px;
+  opacity: 1;
+}
+
+.cm-reveal-verdict {
+  margin: var(--openui-space-s) 0 0;
+  font: var(--openui-text-label-sm-heavy);
+  font-size: 11.5px;
+}
+
+.cm-reveal-verdict.is-right {
+  color: var(--cm-good);
+}
+
+.cm-reveal-verdict.is-wrong {
+  color: var(--cm-warning);
+}
+
+.cm-reveal-why {
+  margin: 4px 0 0;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-sm);
+}
+
+.cm-reveal-gated {
+  margin-top: var(--openui-space-s);
+}
+
+/* The attribute is the whole mechanism, so it wins over anything a nested
+   figure's own display rule would say. */
+.cm-reveal-gated[hidden] {
+  display: none !important;
+}
+
+/*
+ * The figure arrives rather than blinking in — 160 ms, once, so the eye knows
+ * where to go next. Under `prefers-reduced-motion` it simply appears: the
+ * reveal carries meaning, the movement does not.
+ */
+@keyframes cm-reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.cm-reveal[data-answered="true"] .cm-reveal-gated {
+  animation: cm-reveal-in 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-reveal[data-answered="true"] .cm-reveal-gated {
+    animation: none;
+  }
+}
+
+/*
+ * Evidence (VOI-133): the files a block was read from, one quiet line under
+ * it. Small, secondary colour, no ground of its own; each short name is a
+ * button so it takes keyboard focus, and the focus ring is the one visible
+ * mark it carries.
+ */
+.cm-evidence {
+  margin: calc(-1 * var(--openui-space-xs, 4px)) 0 0;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-xs);
+  overflow-wrap: anywhere;
+}
+
+.cm-evidence-link {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: inherit;
+  border-radius: 2px;
+}
+
+.cm-evidence-link:hover {
+  color: var(--openui-text-neutral-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.cm-evidence-link:focus-visible {
+  outline: 2px solid var(--cm-accent);
+  outline-offset: 1px;
+}
+
+.cm-evidence-sep {
+  padding: 0 0.15em;
+}
+
+/* Terms a paragraph defines but never says (VOI-133), listed under it. */
+.cm-prose-terms {
+  margin: var(--openui-space-xs) 0 0;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-xs);
+}
+
+/*
+ * World (VOI-138): the sliders, the readouts and the leaves-out line.
+ *
+ * The frame is the dashed one a Variants uses, for the same reason — what is
+ * inside it is one thing the reader is operating, not a run of blocks. The
+ * readout tiles borrow the Stat look (`.cm-stat`) so a number the reader made
+ * and a number the researcher measured read the same way.
+ */
+.cm-world {
+  margin-top: var(--openui-space-m);
+  padding-top: 8px;
+}
+
+.cm-world-frame {
+  position: relative;
+  border: 1px dashed var(--openui-border-default);
+  border-radius: 8px;
+  padding: var(--openui-space-m);
+}
+
+.cm-world-eyebrow {
+  position: absolute;
+  top: -7px;
+  left: 12px;
+  padding: 0 6px;
+  background-color: var(--openui-background, canvas);
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-xs-heavy);
+  font-size: 9.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.cm-world-basis {
+  margin: 2px 0 var(--openui-space-s);
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-xs);
+}
+
+.cm-world-basis.is-illustrative {
+  color: var(--cm-accent);
+  font-weight: 600;
+}
+
+.cm-world-inputs {
+  display: grid;
+  gap: 6px;
+}
+
+/* Label, knob, reading — one row per input, and one column each on a narrow
+   island so the slider never shrinks to nothing. */
+.cm-world-input {
+  display: grid;
+  grid-template-columns: minmax(0, 8em) minmax(0, 1fr) minmax(0, 5em);
+  align-items: center;
+  gap: var(--openui-space-s);
+}
+
+@media (max-width: 420px) {
+  .cm-world-input {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 4.5em);
+  }
+
+  .cm-world-slider {
+    grid-column: 1 / -1;
+  }
+}
+
+.cm-world-input-label {
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-sm);
+  font-size: 11.5px;
+  overflow-wrap: break-word;
+}
+
+.cm-world-slider {
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--cm-accent);
+  cursor: pointer;
+}
+
+.cm-world-slider:focus-visible {
+  outline: 2px solid var(--cm-accent);
+  outline-offset: 2px;
+}
+
+.cm-world-input-value {
+  color: var(--openui-text-neutral-primary);
+  font: 600 12.5px/1.2 var(--openui-font-numbers);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.cm-world-readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: var(--openui-space-s);
+  margin-top: var(--openui-space-s);
+}
+
+.cm-world-readout {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background-color: var(--cm-tile);
+}
+
+.cm-world-readout-label {
+  display: block;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-sm);
+  font-size: 11.5px;
+  overflow-wrap: break-word;
+}
+
+.cm-world-readout-value {
+  display: block;
+  margin-top: 2px;
+  color: var(--openui-text-neutral-primary);
+  font: 600 18px/1.2 var(--openui-font-numbers);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+
+.cm-world-readout-delta {
+  display: block;
+  margin-top: 4px;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.cm-world-summary {
+  margin: var(--openui-space-s) 0 0;
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-body-sm);
+  line-height: 1.45;
+}
+
+.cm-world-reset {
+  margin-top: var(--openui-space-s);
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--cm-accent);
+  font: var(--openui-text-label-sm);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.cm-world-reset:focus-visible {
+  outline: 2px solid var(--cm-accent);
+  outline-offset: 2px;
+}
+
+.cm-world-notes {
+  margin-top: var(--openui-space-s);
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-xs);
+  overflow-wrap: anywhere;
+}
+
+.cm-world-notes strong {
+  color: var(--openui-text-neutral-primary);
+  font-weight: 600;
+}
+
+.cm-world-notes ul {
+  margin: 2px 0 0;
+  padding-left: 18px;
+}
+
+.cm-world-charts {
+  margin-top: var(--openui-space-s);
+}
+
+.cm-world-chart {
+  margin: 0;
+  padding-top: var(--openui-space-s);
+}
+
+.cm-world-chart + .cm-world-chart {
+  border-top: 1px solid var(--openui-border-default);
+}
+
+.cm-world-chart figcaption {
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-label-sm);
+}
+
+.cm-world-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.cm-world-chart-baseline,
+.cm-world-chart-current {
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cm-world-chart-baseline {
+  stroke: var(--openui-text-neutral-secondary);
+  stroke-dasharray: 4 4;
+}
+
+.cm-world-chart-current {
+  stroke: var(--cm-accent);
+}
+
+.cm-world-chart-point {
+  fill: var(--cm-accent);
+  stroke: var(--openui-background, canvas);
+  stroke-width: 1.5;
+}
+
+.cm-world-chart-axis {
+  stroke: var(--openui-border-default);
+  stroke-width: 1;
+}
+
+.cm-world-chart-label {
+  fill: var(--openui-text-neutral-secondary);
+  font: 9px var(--openui-font-numbers);
+}
+
+.cm-world-chart-text {
+  margin: 0 0 var(--openui-space-s);
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-xs);
+  line-height: 1.4;
+}
+
+.cm-world-figure {
+  margin-top: var(--openui-space-s);
+}
+
+/* The same quiet line the Evidence list is drawn in: a limit stated in the
+   margin rather than argued in the body. */
+.cm-world-leaves {
+  margin: var(--openui-space-s) 0 0;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-xs);
+  overflow-wrap: anywhere;
+}
+
+/*
+ * "Show this block" (VOI-227, src/show.js). The host points the reader at a
+ * block; it gets an accent outline and a light accent tint that fade out.
+ *
+ * Nothing here writes a property the block may set itself. The outline is
+ * the block's only borrowed property, and no block draws one at rest. The
+ * tint is a one-colour `background-image` layer, which paints above the
+ * block's own `background-color` (Stat tiles, Synthesis) without replacing
+ * it, and leaves its `box-shadow` and `border-radius` alone. The layer's
+ * colour is the registered `--cm-show-tint`, so it can be animated; when the
+ * animation ends the rule's own values apply (transparent outline and tint),
+ * which is the block's own look. show.js takes the class off at the same time
+ * (EMPHASIS_MS there matches the durations here) and, when it re-adds the
+ * class after a re-render, sets a negative `animation-delay` so the fade
+ * picks up where it was.
+ */
+@property --cm-show-tint {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+.cm-show-highlight,
+.cm-show-pulse {
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  background-image: linear-gradient(var(--cm-show-tint), var(--cm-show-tint));
+}
+
+.cm-show-highlight {
+  animation: cm-show-fade 1.6s ease-in-out;
+}
+
+.cm-show-pulse {
+  animation: cm-show-fade 0.7s ease-in-out;
+}
+
+/*
+ * Fade in over the first 12.5 %, hold to 65 %, fade out: FADE_IN_SHARE and
+ * HOLD_UNTIL_SHARE in web/shared/show-timing.js, the same shape as the
+ * whiteboard's `wb-show-fade`.
+ */
+@keyframes cm-show-fade {
+  0% {
+    outline-color: transparent;
+    --cm-show-tint: transparent;
+  }
+  12.5%,
+  65% {
+    outline-color: var(--cm-accent);
+    --cm-show-tint: color-mix(in oklab, var(--cm-accent) 14%, transparent);
+  }
+  100% {
+    outline-color: transparent;
+    --cm-show-tint: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No fade: the emphasis holds still and goes when show.js removes it. */
+  .cm-show-highlight,
+  .cm-show-pulse {
+    animation: none;
+    outline-color: var(--cm-accent);
+    --cm-show-tint: color-mix(in oklab, var(--cm-accent) 14%, transparent);
+  }
+}
+
+/*
+ * The same emphasis on a part inside an SVG diagram (a Flow node, VOI-239).
+ * Outline and background-image do not paint on SVG, so the group gets an
+ * accent glow and its shapes an accent stroke. `--cm-show-glow` inherits so
+ * the shapes inside the group read the animated colour. Same durations and
+ * keyframe stops as `cm-show-fade`.
+ */
+@property --cm-show-glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+.cm-show-svg-highlight,
+.cm-show-svg-pulse {
+  filter: drop-shadow(0 0 4px var(--cm-show-glow));
+}
+
+.cm-show-svg-highlight > rect,
+.cm-show-svg-pulse > rect,
+.cm-show-svg-highlight > path,
+.cm-show-svg-pulse > path {
+  stroke: var(--cm-show-glow);
+  stroke-width: 2px;
+}
+
+.cm-show-svg-highlight {
+  animation: cm-show-svg-fade 1.6s ease-in-out;
+}
+
+.cm-show-svg-pulse {
+  animation: cm-show-svg-fade 0.7s ease-in-out;
+}
+
+@keyframes cm-show-svg-fade {
+  0% {
+    --cm-show-glow: transparent;
+  }
+  12.5%,
+  65% {
+    --cm-show-glow: var(--cm-accent);
+  }
+  100% {
+    --cm-show-glow: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-show-svg-highlight,
+  .cm-show-svg-pulse {
+    animation: none;
+    --cm-show-glow: var(--cm-accent);
+  }
+}
+
+/*
+ * Owner's ruling, 2026-10-24: a kept glow (show.js `keep`), held while the
+ * voice explains the box of a flowchart walk. No fade: show.js removes it
+ * when the next step starts.
+ */
+.cm-show-hold {
+  outline: 2px solid var(--cm-accent);
+  outline-offset: 3px;
+  background-image: linear-gradient(
+    color-mix(in oklab, var(--cm-accent) 14%, transparent),
+    color-mix(in oklab, var(--cm-accent) 14%, transparent)
+  );
+}
+
+.cm-show-svg-hold {
+  filter: drop-shadow(0 0 4px var(--cm-accent));
+}
+
+.cm-show-svg-hold > rect,
+.cm-show-svg-hold > path {
+  stroke: var(--cm-accent);
+  stroke-width: 2px;
+}
+
+/* VOI-314: while the voice holds a flowchart box lit, the rest of the
+ * figure dims, so the box it names stands out. The glow ends with the reply
+ * (`clearShow`), and the figure comes back to full ink. */
+svg.cm-flow .cm-flow-node-g,
+svg.cm-flow .cm-flow-edge-g {
+  transition: opacity 200ms ease;
+}
+
+svg.cm-flow:has(.cm-show-svg-hold) .cm-flow-node-g:not(.cm-show-svg-hold) {
+  opacity: 0.35;
+}
+
+svg.cm-flow:has(.cm-show-svg-hold) .cm-flow-edge-g {
+  opacity: 0.5;
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * Decision piece (VOI-231 T7)
+ *
+ * A question the host asks through the island, with one button per option.
+ * It is drawn on the same tile ground as the companion video and uses the
+ * loop's control button, so the island still has one kind of button. The
+ * first option is the filled primary. Answered or resolved, the buttons are
+ * disabled and the piece stays as a record.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/* Outside the document's Card, so it carries the Card's own inset. */
+.cm-decisions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openui-space-s);
+  padding: 0 var(--openui-space-xl) var(--openui-space-xl);
+  box-sizing: border-box;
+}
+
+.cm-decision {
+  padding: 14px;
+  border: 1px solid var(--openui-border-default);
+  border-radius: 10px;
+  background: var(--cm-tile);
+}
+
+.cm-decision-open {
+  border-color: var(--cm-accent);
+}
+
+.cm-decision-question {
+  margin: 0 0 10px;
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-body-default);
+}
+
+.cm-decision-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--openui-space-s);
+}
+
+.cm-decision-option {
+  appearance: none;
+  margin: 0;
+  padding: 4px 14px;
+  border: 1px solid var(--cm-accent);
+  border-radius: 999px;
+  background-color: color-mix(in oklab, var(--cm-accent) 10%, var(--openui-background));
+  color: var(--cm-accent);
+  font: var(--openui-text-label-sm-heavy);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.cm-decision-option.cm-decision-primary {
+  background-color: var(--cm-accent);
+  color: var(--openui-background);
+}
+
+.cm-decision-option:hover:not(:disabled) {
+  background-color: color-mix(in oklab, var(--cm-accent) 18%, var(--openui-background));
+}
+
+.cm-decision-option.cm-decision-primary:hover:not(:disabled) {
+  background-color: var(--cm-accent-strong);
+}
+
+.cm-decision-option:focus-visible {
+  outline: 2px solid var(--cm-accent);
+  outline-offset: 2px;
+}
+
+.cm-decision-option:disabled {
+  border-color: var(--openui-border-default);
+  background-color: transparent;
+  color: var(--openui-text-neutral-secondary);
+  cursor: default;
+}
+
+.cm-decision-option:disabled[aria-pressed="true"] {
+  border-color: var(--cm-accent);
+  background-color: color-mix(in oklab, var(--cm-accent) 14%, var(--openui-background));
+  color: var(--cm-accent);
+}
+
+.cm-decision-typed {
+  display: flex;
+  gap: var(--openui-space-s);
+  margin-top: 10px;
+}
+
+.cm-decision-input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--openui-border-default);
+  border-radius: 8px;
+  background: var(--openui-background);
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-body-default);
+}
+
+.cm-decision-input:focus-visible {
+  outline: 2px solid var(--cm-accent);
+  outline-offset: 1px;
+}
+
+.cm-decision-status {
+  margin: 8px 0 0;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-sm);
+}
+
+/*
+ * QuadrantChart and ParetoChart. Both SVGs are drawn at the pixel width of
+ * their own box (components/chart-shared.js), so `width: 100%` here is 1:1
+ * and the type stays at its set size. Every colour is a theme token.
+ */
+.cm-chart {
+  margin: 0;
+  padding-top: var(--openui-space-s);
+}
+
+.cm-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* The four regions alternate between two light tints, so diagonal regions
+   match and no region reads as "the good one" before its name says so. */
+.cm-chart-region.is-a {
+  fill: color-mix(in oklab, var(--cm-accent) 9%, transparent);
+}
+
+.cm-chart-region.is-b {
+  fill: color-mix(in oklab, var(--openui-text-neutral-primary) 4%, transparent);
+}
+
+.cm-chart-frame {
+  fill: none;
+  stroke: var(--openui-border-default);
+  stroke-width: 1;
+}
+
+.cm-chart-midline {
+  stroke: color-mix(in oklab, var(--openui-text-neutral-secondary) 55%, transparent);
+  stroke-width: 1;
+}
+
+.cm-chart-corner {
+  fill: var(--cm-accent-strong);
+  font: var(--openui-text-label-sm-heavy);
+  font-size: 11px;
+}
+
+.cm-chart-dot {
+  fill: var(--cm-accent);
+  stroke: var(--openui-background, canvas);
+  stroke-width: 1.5;
+}
+
+.cm-chart-point-label,
+.cm-chart-category {
+  fill: var(--openui-text-neutral-primary);
+  font: var(--openui-text-label-sm);
+  font-size: 10.5px;
+}
+
+.cm-chart-axis-title {
+  fill: var(--openui-text-neutral-primary);
+  font: var(--openui-text-label-sm-heavy);
+  font-size: 11px;
+}
+
+.cm-chart-axis-end,
+.cm-chart-tick {
+  fill: var(--openui-text-neutral-secondary);
+  font: 9.5px var(--openui-font-numbers);
+}
+
+.cm-chart-grid {
+  stroke: var(--openui-border-default);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.cm-chart-baseline {
+  stroke: var(--openui-border-default);
+  stroke-width: 1;
+}
+
+.cm-pareto-bar {
+  fill: var(--cm-bar-1);
+}
+
+.cm-pareto-bar.is-vital {
+  fill: var(--cm-bar-3);
+}
+
+.cm-pareto-value-inside {
+  fill: var(--openui-text-neutral-primary);
+  font: 600 9.5px var(--openui-font-numbers);
+}
+
+.cm-pareto-value-inside.is-vital {
+  fill: var(--openui-background, canvas);
+}
+
+.cm-pareto-line {
+  stroke: var(--openui-text-neutral-primary);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.cm-pareto-dot {
+  fill: var(--openui-text-neutral-primary);
+  stroke: var(--openui-background, canvas);
+  stroke-width: 1.5;
+}
+
+.cm-pareto-threshold {
+  stroke: var(--cm-warning);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.cm-pareto-threshold-label {
+  fill: var(--cm-warning);
+  font: 600 9.5px var(--openui-font-numbers);
+}
+
+.cm-chart-note {
+  margin: var(--openui-space-xs, 4px) 0 0;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-xs);
+  line-height: 1.4;
+}
+
+/*
+ * BarChart and HorizontalBarChart (components/BarChart.js). A bar is its
+ * series' step of the one chart hue and has no stroke: touching bars and
+ * stacked segments are kept apart by a 2 px gap in the geometry. A bar on
+ * fewer samples than SMALL_SAMPLE is the same hue, lighter (one series) or
+ * with a dashed outline (more series). Values and
+ * labels keep the text inks.
+ */
+.cm-bars-measure {
+  margin: 0 0 var(--openui-space-xs, 4px);
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-xs-heavy);
+}
+.cm-bars-bar {
+  fill: var(--series);
+  stroke: none;
+}
+.cm-bars-bar.is-small-n {
+  fill-opacity: 0.45;
+}
+/* With more than one series, lightness reads as another series: the bar
+   keeps its fill and gets a dashed outline in the primary text ink. */
+.cm-bars-bar.is-small-n.is-multi {
+  fill-opacity: 1;
+  stroke: var(--openui-text-neutral-primary);
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+}
+.cm-bars-hit {
+  fill: transparent;
+  stroke: none;
+}
+.cm-bars-row:hover .cm-bars-hit {
+  fill: color-mix(in oklab, var(--openui-text-neutral-primary) 5%, transparent);
+}
+.cm-bars-value {
+  fill: var(--openui-text-neutral-primary);
+  font: 500 10px var(--openui-font-numbers);
+  font-variant-numeric: tabular-nums;
+}
+.cm-bars-n {
+  fill: var(--openui-text-neutral-secondary);
+  font: 400 9.5px var(--openui-font-numbers);
+}
+.cm-bars-grid {
+  stroke: var(--openui-border-default);
+  stroke-width: 1;
+}
+.cm-xy-data td.cm-bars-data-label {
+  text-align: left;
+}
+
+/* The explanation way: the pseudocode line the walk step runs, marked over
+   the CodeBlock (components/CodeLines.js). */
+.cm-code-lines {
+  position: relative;
+}
+.cm-code-line-mark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  background-color: color-mix(in oklab, var(--cm-accent) 22%, transparent);
+  border-left: 3px solid var(--cm-accent);
+  transition: top 160ms ease-out;
+}
+
+/* EditableTable (components/EditableTable.js): a locked cell holds a value
+   the source computed by formula. It reads as muted and takes no edit. */
+.cm-editable-table td[data-locked] {
+  color: var(--openui-text-neutral-secondary);
+  background-color: color-mix(in oklab, var(--openui-text-neutral-secondary) 6%, transparent);
+}
+.cm-editable-table td[data-locked] .openui-editable-table-cell-base {
+  cursor: default;
+}
+.cm-editable-table th[data-locked] {
+  font-style: italic;
+}
+.cm-editable-table-note {
+  margin: var(--openui-space-xs, 4px) 0 0;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-xs);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * ChangeMap — a PR's change map (VOI-302)
+ *
+ * The heights here are the layout's own constants (`CM` in
+ * components/ChangeMap.js): header 46, row 17, body padding 4, empty body 24,
+ * group header 32. Change one and the other has to change with it, or the
+ * arrows stop landing on the rows they name.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+.cm-cmap {
+  min-width: 0;
+}
+
+.cm-cmap-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 0 var(--openui-space-s);
+}
+
+.cm-cmap-pr {
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-code-sm);
+}
+
+.cm-cmap-title {
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-label-default-heavy, var(--openui-text-label-sm-heavy));
+}
+
+.cm-cmap-partial {
+  margin-top: var(--openui-space-xs);
+  color: var(--openui-text-alert-primary);
+  font: var(--openui-text-body-sm);
+}
+
+/* `overflow: clip`, not `hidden`: a clipped box cannot be scrolled by
+   `scrollIntoView`, so nothing but the map's own transform ever moves it. */
+.cm-cmap-viewport {
+  position: relative;
+  overflow: clip;
+  border: 1px solid var(--openui-border-default);
+  border-radius: var(--openui-radius-l);
+  background-color: var(--openui-sunk-light);
+  background-image: radial-gradient(var(--openui-highlight-strong) 1px, transparent 1px);
+  background-size: 18px 18px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cm-cmap-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.cm-cmap-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+
+.cm-cmap-world.is-gliding {
+  transition: transform 360ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.cm-cmap-edges,
+.cm-cmap-chips {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cm-cmap-chips {
+  z-index: 2;
+}
+
+.cm-cmap-group {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px dashed var(--openui-border-default);
+  border-radius: 10px;
+  background-color: color-mix(in oklab, var(--openui-foreground) 55%, transparent);
+}
+
+.cm-cmap-group.is-closed {
+  border-style: solid;
+  background-color: var(--openui-foreground);
+}
+
+.cm-cmap-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--openui-text-neutral-primary);
+  cursor: pointer;
+  text-align: left;
+}
+
+.cm-cmap-caret {
+  flex: none;
+  border-left: 5px solid currentColor;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  opacity: 0.5;
+  transition: transform 150ms ease;
+}
+
+.cm-cmap-group.is-open .cm-cmap-caret {
+  transform: rotate(90deg);
+}
+
+.cm-cmap-group-path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  direction: rtl;
+  font: var(--openui-text-code-sm);
+  color: var(--openui-text-neutral-secondary);
+}
+
+.cm-cmap-group-count {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background-color: var(--openui-sunk);
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-xs-heavy, var(--openui-text-label-sm-heavy));
+  font-size: 10.5px;
+}
+
+.cm-cmap-card {
+  position: absolute;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--openui-border-default);
+  border-radius: 8px;
+  background-color: var(--openui-foreground);
+  box-shadow: 0 1px 2px var(--openui-sunk-deep);
+  z-index: 1;
+  transition: box-shadow 200ms ease, border-color 200ms ease, opacity 200ms ease;
+}
+
+.cm-cmap-card.is-lit {
+  border-color: var(--cm-accent);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--cm-accent) 45%, transparent), 0 4px 14px var(--openui-sunk-deep);
+}
+
+.cm-cmap-world.has-focus .cm-cmap-card:not(.is-lit) {
+  opacity: 0.72;
+}
+
+.cm-cmap-card-head {
+  box-sizing: border-box;
+  height: 46px;
+  padding: 6px 10px 0;
+  border-bottom: 1px solid var(--openui-border-default);
+}
+
+.cm-cmap-card-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 20px;
+}
+
+.cm-cmap-tag {
+  flex: none;
+  padding: 0 5px;
+  border-radius: 4px;
+  font: var(--openui-text-label-xs-heavy, var(--openui-text-label-sm-heavy));
+  font-size: 9.5px;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+}
+
+.cm-cmap-changed .cm-cmap-tag {
+  background-color: var(--openui-info-background);
+  color: var(--cm-accent);
+}
+
+.cm-cmap-unchanged .cm-cmap-tag {
+  background-color: var(--openui-sunk);
+  color: var(--openui-text-neutral-secondary);
+}
+
+.cm-cmap-fn {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-code-sm-heavy);
+}
+
+.cm-cmap-file {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-code-sm);
+  font-size: 10.5px;
+  line-height: 16px;
+}
+
+.cm-cmap-code {
+  padding: 4px 0;
+  font: var(--openui-text-code-sm);
+  font-size: 11.5px;
+}
+
+.cm-cmap-row {
+  display: grid;
+  grid-template-columns: 34px 34px 1fr;
+  height: 17px;
+  line-height: 17px;
+}
+
+.cm-cmap-n {
+  padding-right: 6px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--openui-text-neutral-secondary);
+  opacity: 0.7;
+}
+
+.cm-cmap-t {
+  overflow: hidden;
+  white-space: pre;
+  text-overflow: ellipsis;
+  padding-right: 8px;
+  color: var(--openui-text-neutral-primary);
+}
+
+.cm-cmap-row.cm-cmap-add {
+  background-color: var(--openui-success-background);
+}
+
+.cm-cmap-add .cm-cmap-t {
+  color: var(--openui-text-success-primary);
+}
+
+.cm-cmap-row.cm-cmap-del {
+  background-color: var(--openui-danger-background);
+}
+
+.cm-cmap-del .cm-cmap-t {
+  color: var(--openui-text-danger-primary);
+}
+
+.cm-cmap-row.cm-cmap-fold,
+.cm-cmap-row.cm-cmap-meta {
+  background-color: var(--openui-highlight-subtle);
+}
+
+.cm-cmap-fold .cm-cmap-t,
+.cm-cmap-meta .cm-cmap-t {
+  color: var(--openui-text-neutral-secondary);
+  font-style: italic;
+}
+
+.cm-cmap-empty {
+  box-sizing: border-box;
+  height: 24px;
+  padding: 0 10px;
+  line-height: 24px;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-xs);
+  line-height: 24px;
+}
+
+.cm-cmap-edge-line {
+  stroke: var(--openui-border-interactive);
+  stroke-width: 1.4;
+  transition: stroke 200ms ease, opacity 200ms ease;
+}
+
+.cm-cmap-edge-head {
+  fill: var(--openui-border-interactive);
+}
+
+.cm-cmap-edge.is-weak .cm-cmap-edge-line {
+  stroke-dasharray: 5 4;
+}
+
+.cm-cmap-edge.is-lit .cm-cmap-edge-line {
+  stroke: var(--cm-accent);
+  stroke-width: 2.2;
+}
+
+.cm-cmap-edge.is-lit .cm-cmap-edge-head {
+  fill: var(--cm-accent);
+}
+
+.cm-cmap-edge.is-dim,
+.cm-cmap-chip.is-dim {
+  opacity: 0.35;
+}
+
+.cm-cmap-chip rect {
+  fill: var(--openui-foreground);
+  stroke: var(--openui-border-default);
+  stroke-width: 0.75;
+}
+
+.cm-cmap-chip text {
+  fill: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-sm);
+  font-size: 10.5px;
+}
+
+.cm-cmap-chip.is-weak text {
+  font-style: italic;
+}
+
+.cm-cmap-chip.is-lit rect {
+  stroke: var(--cm-accent);
+}
+
+.cm-cmap-chip.is-lit text {
+  fill: var(--cm-accent);
+}
+
+.cm-cmap-tools {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 3;
+  display: flex;
+  gap: 4px;
+}
+
+.cm-cmap-tool {
+  min-width: 28px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--openui-border-default);
+  border-radius: 6px;
+  background-color: var(--openui-foreground);
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-label-sm-heavy);
+  cursor: pointer;
+}
+
+.cm-cmap-tool:hover {
+  background-color: var(--openui-highlight);
+}
+
+/* VOI-314 run 21: a chat replay board's islands show the answer only. */
+.cm-replay .cm-fold,
+.cm-replay .cm-evidence,
+.cm-replay .openui-follow-up-block {
+  display: none !important;
+}
+
+/* VOI-314 run 21: the shipped Steps centred each detail line in its column,
+   so a short detail sat indented under a longer title ("Voice navigation for
+   your YC applications", items 2 and 4), and an empty detail still took the
+   gap below its title (item 5). Detail lines start at the title's left edge,
+   and an empty one takes no room. */
+.openui-step-content {
+  flex: 1;
+  min-width: 0;
+}
+.openui-step-details {
+  align-items: flex-start;
+  text-align: left;
+}
+.openui-step-details:empty {
+  display: none;
+}
+
+/*
+ * The island's own tooltip (src/tooltip.js). It replaces the SVG <title>
+ * text, which the system drew outside the island. Fixed position, placed by
+ * script inside the viewport, and it never takes the pointer.
+ */
+.cm-tip {
+  position: fixed;
+  z-index: 1000;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: 5px 8px;
+  border-radius: 6px;
+  /* Round 17: --openui-foreground is the raised-panel colour, so the tip
+     was white on white (light) and black on black (dark). The tip is the
+     primary text colour with the page colour on it. */
+  background: var(--openui-text-neutral-primary);
+  color: var(--openui-background);
+  font: var(--openui-text-body-xs);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+}
+
+.cm-tip[hidden] {
+  display: none;
+}
+
+/*
+ * A Part (components/Part.js) draws no chrome. When the host reveals its
+ * anchor (src/anchors.js) it gets an accent outline and a light accent tint
+ * for 1.2 s. The colours come from the theme accent, so the highlight
+ * follows light and dark mode. Under reduced motion the highlight shows
+ * without the fade and goes when the class is removed.
+ */
+.cm-part {
+  display: block;
+  scroll-margin-top: var(--openui-space-m, 12px);
+  border-radius: 6px;
+}
+
+.cm-part + .cm-part {
+  margin-top: var(--openui-space-m, 12px);
+}
+
+.cm-anchor-reveal {
+  animation: cm-anchor-fade 1.2s ease-in-out;
+}
+
+@keyframes cm-anchor-fade {
+  0% {
+    outline: 2px solid transparent;
+    outline-offset: 4px;
+    background-color: transparent;
+  }
+  15%,
+  65% {
+    outline: 2px solid var(--cm-accent);
+    outline-offset: 4px;
+    background-color: color-mix(in oklab, var(--cm-accent) 10%, transparent);
+  }
+  100% {
+    outline: 2px solid transparent;
+    outline-offset: 4px;
+    background-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-anchor-reveal {
+    animation: none;
+    outline: 2px solid var(--cm-accent);
+    outline-offset: 4px;
+    background-color: color-mix(in oklab, var(--cm-accent) 10%, transparent);
+  }
+}
+
+/*
+ * Equation (owner's ruling 2026-11-12): the equation drawn as MathML, a
+ * short list naming each symbol, then one plain sentence. WebKit draws the
+ * MathML with the system math font, so no KaTeX stylesheet is loaded. A wide
+ * equation scrolls sideways inside its row instead of widening the island.
+ */
+.cm-equation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openui-space-s);
+  padding: 12px 14px;
+  border-radius: 8px;
+  background-color: var(--cm-tile);
+  color: var(--openui-text-neutral-primary);
+}
+
+.cm-equation-row {
+  display: flex;
+  align-items: center;
+  gap: var(--openui-space-s);
+}
+
+.cm-equation-math {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  font-size: 18px;
+}
+
+.cm-equation-math math {
+  margin: 4px 0;
+}
+
+.cm-equation-label {
+  flex: 0 0 auto;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-sm);
+  white-space: nowrap;
+}
+
+.cm-equation-raw {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+
+.cm-equation-note {
+  margin: 0;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-sm);
+}
+
+.cm-equation-symbols {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 4px;
+  margin: 0;
+  font: var(--openui-text-body-default, 400 14px/1.5 var(--openui-font-body));
+}
+
+.cm-equation-symbols dt {
+  font-size: 16px;
+  text-align: right;
+}
+
+.cm-equation-symbols dd {
+  margin: 0;
+  color: var(--openui-text-neutral-secondary);
+  overflow-wrap: break-word;
+}
+
+.cm-equation-plain {
+  margin: 0;
+  font: var(--openui-text-body-default, 400 14px/1.5 var(--openui-font-body));
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * Run board (geui#201) — HelperCard, StatusChip, CardControls
+ * One card per helper. The state colours the state label and the card's
+ * left rule only; the text stays the body colour so it stays readable.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+.cm-helper {
+  --cm-helper-tone: var(--cm-accent);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: var(--openui-space-s) 0;
+  padding: 8px 10px 10px 12px;
+  border: 1px solid var(--openui-border-default, color-mix(in oklab, var(--openui-text-neutral-secondary) 25%, transparent));
+  border-left: 3px solid var(--cm-helper-tone);
+  border-radius: 6px;
+  background: var(--openui-background);
+}
+
+.cm-helper-done { --cm-helper-tone: var(--cm-good); }
+.cm-helper-stuck { --cm-helper-tone: var(--cm-danger); }
+.cm-helper-needs_you { --cm-helper-tone: var(--cm-warning); }
+
+.cm-helper-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--openui-space-s);
+  min-width: 0;
+}
+
+.cm-helper-state {
+  flex: none;
+  font: 500 10.5px/1.2 var(--openui-font-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cm-helper-task {
+  flex: 1;
+  min-width: 0;
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-body-default);
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+
+.cm-helper-time {
+  flex: none;
+  color: var(--openui-text-neutral-secondary);
+  font: 12px/1.2 var(--openui-font-code, ui-monospace, monospace);
+}
+
+.cm-helper-row {
+  display: flex;
+  gap: var(--openui-space-s);
+  min-width: 0;
+}
+
+.cm-helper-row-label {
+  flex: none;
+  width: 4.5em;
+  color: var(--openui-text-neutral-secondary);
+  font: 12px/1.5 var(--openui-font-label);
+}
+
+.cm-helper-row-value {
+  min-width: 0;
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-body-default);
+  overflow-wrap: break-word;
+}
+
+.cm-helper-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.cm-status-working { color: var(--cm-accent); }
+.cm-status-done { color: var(--cm-good); }
+.cm-status-stuck { color: var(--cm-danger); }
+.cm-status-needs_you { color: var(--cm-warning); }
+
+.cm-status-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, currentColor 40%, transparent);
+  background: color-mix(in oklab, currentColor 9%, var(--openui-background));
+  font: 12px/1.4 var(--openui-font-label);
+}
+
+/* A done chip with no proof is drawn muted: a claim, not a result. */
+.cm-status-done:not(.cm-status-proved).cm-status-chip {
+  border-style: dashed;
+  background: transparent;
+}
+
+.cm-status-tick {
+  font-weight: 700;
+}
+
+.cm-status-proof {
+  color: var(--openui-text-neutral-secondary);
+  overflow-wrap: anywhere;
+}
+
+.cm-card-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.cm-card-control {
+  padding: 3px 10px;
+  border-radius: 5px;
+  border: 1px solid color-mix(in oklab, var(--openui-text-neutral-secondary) 35%, transparent);
+  background: var(--openui-background);
+  color: var(--openui-text-neutral-primary);
+  font: 12.5px/1.4 var(--openui-font-label);
+  cursor: pointer;
+}
+
+.cm-card-control:hover {
+  background: var(--cm-tile);
+}
+
+.cm-card-control:focus-visible {
+  outline: 2px solid var(--cm-accent);
+  outline-offset: 2px;
+}
+
+.cm-card-control-stop {
+  color: var(--cm-danger);
+}
+
+.cm-card-control-primary {
+  border-color: var(--cm-accent);
+  background: var(--cm-accent);
+  color: var(--openui-background);
+}
+
+.cm-card-control-primary:hover {
+  background: var(--cm-accent-strong);
+}
+
+/*
+ * Read-along (2026-11-22, read-along.js): the written words the voice is
+ * saying now. A soft tint that holds for the whole sentence; the host takes
+ * it off when the next sentence starts, when the reply ends, or on a
+ * barge-in. Built from `--cm-accent`, so it flips with the island theme
+ * (light and dark) like every token here. `::highlight` marks only the
+ * matched words; the block class is the fallback when the words cannot be
+ * found as one range.
+ */
+body {
+  --cm-read-along-tint: color-mix(in oklab, var(--cm-accent) 20%, transparent);
+}
+
+::highlight(cm-read-along) {
+  background-color: var(--cm-read-along-tint);
+}
+
+.cm-read-along-block {
+  background-image: linear-gradient(var(--cm-read-along-tint), var(--cm-read-along-tint));
+  border-radius: 4px;
+  transition: background-image 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-read-along-block {
+    transition: none;
+  }
+}
+
+/*
+ * Figures show whole, at their own aspect ratio (run 7, issue 1).
+ *
+ * The library draws an ImageBlock in a fixed 240px box. It crops the image
+ * with `object-fit: cover` and paints a blurred copy of it behind. A tall,
+ * narrow paper figure lost its top and bottom. The gallery tiles and the
+ * Radix aspect-ratio box of `Image` crop the same way.
+ *
+ * One rule for every image block: the box takes the image's own height,
+ * the image fits inside the column with `object-fit: contain`, and no
+ * blurred fill paints behind it.
+ *
+ * The height cap is in `vw`, not `vh`. On a chat replay board the host
+ * grows the island to fit its content (`contentSize` above). A cap in `vh`
+ * grows with the island, so each fit makes the image taller and starts a
+ * new fit. The island width does not change when the height grows, so a
+ * cap in `vw` stays fixed.
+ *
+ * The library stylesheet is unlayered and loads before this file. These
+ * selectors match its specificity, so the later rule wins. The Radix
+ * wrapper sets its box in an inline style, so those two lines need
+ * `!important`.
+ *
+ * VOI-301 still holds: a failed image hides its box with an inline
+ * `display: none` (main.jsx), which these rules do not touch.
+ */
+.openui-image-block-wrapper,
+.openui-image-block-wrapper--mobile {
+  min-height: 0;
+  max-height: none;
+  height: auto;
+  padding: 0;
+  overflow: visible;
+}
+.openui-image-block-wrapper::before {
+  content: none;
+}
+.openui-image-block-image,
+.openui-image-block-image--mobile {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100vw;
+  object-fit: contain;
+}
+
+.openui-gallery__image img,
+.openui-gallery__image--main img {
+  object-fit: contain;
+  background-color: var(--openui-sunk);
+}
+.openui-gallery__image img:hover {
+  transform: none;
+}
+
+[data-radix-aspect-ratio-wrapper]:has(> * > .openui-image) {
+  padding-bottom: 0 !important;
+}
+[data-radix-aspect-ratio-wrapper] > :has(> .openui-image) {
+  position: static !important;
+}
+.openui-image.openui-image-fill,
+.openui-image.openui-image-fit {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100vw;
+  margin-inline: auto;
+  object-fit: contain;
+}
+
+/*
+ * Timeline lanes (2026-11-28). Every lane shares one clock. Each kind has its
+ * own mark shape AND its own ink, so a kind never rests on colour alone; the
+ * legend under the figure names the kinds it uses. `--k` is the kind's ink.
+ */
+.cm-lanes .cm-lanes-kind-deploy { --k: var(--cm-accent); }
+.cm-lanes .cm-lanes-kind-config { --k: var(--openui-text-neutral-secondary); }
+.cm-lanes .cm-lanes-kind-alert { --k: var(--cm-warning); }
+.cm-lanes .cm-lanes-kind-call { --k: var(--cm-accent-strong); }
+.cm-lanes .cm-lanes-kind-wait { --k: var(--openui-text-neutral-secondary); }
+.cm-lanes .cm-lanes-kind-error { --k: var(--cm-danger); }
+.cm-lanes .cm-lanes-kind-neutral { --k: var(--openui-text-neutral-secondary); }
+
+.cm-chart-title {
+  margin: 0 0 var(--openui-space-xs, 4px);
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-xs-heavy);
+  font-size: 9.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.cm-lanes-band {
+  fill: color-mix(in oklab, var(--openui-text-neutral-primary) 3.5%, transparent);
+}
+
+.cm-lanes-name {
+  fill: var(--openui-text-neutral-primary);
+  font: var(--openui-text-label-sm-heavy);
+  font-size: 11px;
+}
+
+.cm-lanes-bar {
+  fill: color-mix(in oklab, var(--k) 24%, var(--openui-background, canvas));
+  stroke: var(--k);
+  stroke-width: 1.25;
+}
+.cm-lanes-kind-wait .cm-lanes-bar {
+  fill: color-mix(in oklab, var(--k) 8%, transparent);
+  stroke-dasharray: 3 2;
+}
+.cm-lanes-kind-error .cm-lanes-bar {
+  stroke-width: 1.75;
+}
+/* An open span (round 17): still running, so no right edge and a tail that
+   fades out. The stops take the kind's ink from --k. */
+.cm-lanes-bar-open {
+  stroke: none;
+}
+.cm-lanes-bar-edge {
+  fill: none;
+  stroke-width: 1.25;
+}
+.cm-lanes-tail-fill {
+  stop-color: color-mix(in oklab, var(--k) 24%, var(--openui-background, canvas));
+}
+.cm-lanes-kind-wait .cm-lanes-tail-fill {
+  stop-color: color-mix(in oklab, var(--k) 8%, transparent);
+}
+.cm-lanes-kind-wait .cm-lanes-bar-edge {
+  stroke-dasharray: 3 2;
+}
+.cm-lanes-kind-error .cm-lanes-bar-edge {
+  stroke-width: 1.75;
+}
+.cm-lanes-tail-stroke {
+  stop-color: var(--k);
+}
+.cm-lanes-tail-fill.is-end,
+.cm-lanes-tail-stroke.is-end {
+  stop-opacity: 0;
+}
+
+.cm-lanes-mark {
+  fill: var(--k);
+  stroke: var(--openui-background, canvas);
+  stroke-width: 1.25;
+}
+.cm-lanes-mark-cross {
+  fill: none;
+  stroke: var(--k);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+}
+.cm-lanes-mark-hollow {
+  fill: var(--openui-background, canvas);
+  stroke: var(--k);
+  stroke-width: 1.75;
+}
+
+.cm-lanes-label {
+  fill: var(--openui-text-neutral-primary);
+  font: var(--openui-text-label-sm);
+  font-size: 10.5px;
+}
+.cm-lanes-label.is-inside {
+  font-weight: 600;
+}
+
+.cm-lanes-guide {
+  stroke: var(--k);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  opacity: 0.45;
+}
+
+.cm-lanes-item:hover .cm-lanes-bar,
+.cm-lanes-item:hover .cm-lanes-bar-edge,
+.cm-lanes-item:hover .cm-lanes-mark-hollow {
+  stroke-width: 2.25;
+}
+
+.cm-lanes-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--openui-space-m, 12px);
+  margin: var(--openui-space-xs, 4px) 0 0;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-xs);
+}
+.cm-lanes-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.cm-lanes-legend-item svg {
+  overflow: visible;
+}
+
+/*
+ * Chart (2026-11-28): measured numbers on two numeric axes. `--series` is
+ * the series' step of the one chart hue; text keeps the text inks. Lines are
+ * 2 px; markers have a ring in the card's ground so overlapping marks stay
+ * apart; reference marks are dashed in the alert ink, like the Pareto line.
+ */
+.cm-xy-line {
+  fill: none;
+  stroke: var(--series);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.cm-xy-area {
+  fill: color-mix(in oklab, var(--series) 18%, transparent);
+  stroke: none;
+  pointer-events: none;
+}
+.cm-xy-dot {
+  fill: var(--series);
+  stroke: var(--openui-background, canvas);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+.cm-xy-scatter .cm-xy-dot {
+  fill: color-mix(in oklab, var(--series) 85%, transparent);
+}
+.cm-xy-hit {
+  fill: transparent;
+  stroke: none;
+}
+.cm-xy-hit:hover + .cm-xy-dot,
+.cm-xy-bar:hover {
+  stroke: var(--openui-text-neutral-primary);
+}
+.cm-xy-bar {
+  fill: var(--series);
+  stroke: var(--openui-background, canvas);
+  stroke-width: 1;
+}
+.cm-xy-mark-line {
+  stroke: var(--cm-warning);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 3;
+}
+.cm-xy-mark-label {
+  fill: var(--openui-text-neutral-primary);
+  font: 600 10px var(--openui-font-numbers);
+  paint-order: stroke;
+  stroke: var(--openui-background, canvas);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.cm-xy-direct {
+  fill: var(--openui-text-neutral-primary);
+  font: var(--openui-text-label-sm-heavy);
+  font-size: 10.5px;
+}
+.cm-xy-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--openui-space-m, 12px);
+  margin: 0 0 var(--openui-space-xs, 4px);
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-body-xs);
+}
+.cm-xy-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.cm-xy-legend-item svg {
+  overflow: visible;
+}
+.cm-xy-data {
+  margin-top: var(--openui-space-xs, 4px);
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-xs);
+}
+.cm-xy-data summary {
+  cursor: pointer;
+}
+.cm-xy-data table {
+  margin-top: 4px;
+  border-collapse: collapse;
+  font: 10.5px var(--openui-font-numbers);
+  color: var(--openui-text-neutral-primary);
+}
+.cm-xy-data th,
+.cm-xy-data td {
+  padding: 1px 10px 1px 0;
+  text-align: right;
+}
+.cm-xy-data th {
+  color: var(--openui-text-neutral-secondary);
+  font-weight: 600;
+}

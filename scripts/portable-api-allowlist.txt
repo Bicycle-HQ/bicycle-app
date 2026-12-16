@@ -1,0 +1,93 @@
+# Host-only API uses in portable code that scripts/check-portable-imports.sh
+# lets through: one per line, "<path> | <the line, trimmed>" (no line
+# numbers, so edits elsewhere in a file do not break it). A use not listed
+# here, outside an #if canImport(...) / os(macOS) / !os(WASI) block (or the
+# #else of #if os(WASI)), fails the check.
+#
+# Baseline 2026-11-19: every entry is FileManager (and one Bundle.main) in
+# code the web wiring (AssemblyCore, WebRuntime, BicycleCore) does not name:
+# FactStore, MetadataCache, DocumentSource, StateJournal, the model and
+# skill-folder loaders (PresentationSkillRegistry.loadAtLaunch; the web loads
+# packs from memory), repository readers, PasteIntake, ModelTrace's file
+# writer, CanvasVersion. On WASI these compile against corelibs Foundation
+# and, if reached, touch only the worker's in-memory filesystem. Checked by
+# name, not by tracing every call path: plan section 0 item 8 (FileManager
+# behind BlobStore) is what retires them. Two run on the web and are
+# harmless reads: CanvasDrawer's default repoPath (currentDirectoryPath) and
+# CredentialSources' default repoPath. Add a line only with a reason it never
+# writes in the browser.
+
+Sources/Base/Board/BrowserCookieImport.swift | let fm = FileManager.default
+Sources/Base/Board/BrowserCookieImport.swift | let root = profilesRoot ?? FileManager.default.homeDirectoryForCurrentUser
+Sources/Base/Board/DocumentImageFiles.swift | ?? FileManager.default.homeDirectoryForCurrentUser
+Sources/Base/Board/DocumentImageFiles.swift | let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+Sources/Base/Board/DocumentImageFiles.swift | try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+Sources/Base/Plan/DocumentSource.swift | FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+Sources/Base/Plan/DocumentSource.swift | if let folder = folder(board: board) { try? FileManager.default.removeItem(at: folder) }
+Sources/Base/Plan/DocumentSource.swift | if let path = document.textPath, !FileManager.default.fileExists(atPath: path) { document.textPath = nil }
+Sources/Base/Plan/DocumentSource.swift | try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+Sources/Base/Plan/DocumentSource.swift | try? FileManager.default.removeItem(at: file)
+Sources/Base/Plan/DocumentSource.swift | try? FileManager.default.removeItem(atPath: old)
+Sources/Base/Plan/PresentationSkill.swift | for file in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+Sources/Base/Plan/PresentationSkill.swift | guard !name.hasPrefix("."), FileManager.default.fileExists(atPath: folder.path, isDirectory: &isDirectory),
+Sources/Base/Plan/PresentationSkill.swift | guard let root, let names = try? FileManager.default.contentsOfDirectory(atPath: root.path) else {
+Sources/Base/Plan/PresentationSkill.swift | home: URL = FileManager.default.homeDirectoryForCurrentUser) {
+Sources/Base/Plan/SourceRecord.swift | try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+Sources/Base/Settings/BicycleCloudVoice.swift | try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
+Sources/Base/Settings/PocketTTSModelFiles.swift | FileManager.default.fileExists(atPath: folder.appendingPathComponent($0).path)
+Sources/Base/Settings/PocketTTSModelFiles.swift | public static func directory(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> URL {
+Sources/Base/Settings/PocketTTSModelFiles.swift | public static func isComplete(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> Bool {
+Sources/KnowledgeBase/Board/Context/ProjectDirectoryLayout.swift | let manager = FileManager.default
+Sources/KnowledgeBase/Board/Retrieval/LocalModels.swift | FileManager.default.homeDirectoryForCurrentUser
+Sources/KnowledgeBase/Board/Retrieval/ProjectDocuments.swift | guard let enumerator = FileManager.default.enumerator(
+Sources/KnowledgeBase/Board/Retrieval/ProjectDocuments.swift | || FileManager.default.fileExists(atPath: url.appendingPathComponent(".git").path) {
+Sources/KnowledgeBase/FactStore.swift | _ = try FileManager.default.replaceItemAt(target, withItemAt: staged)
+Sources/KnowledgeBase/FactStore.swift | guard FileManager.default.fileExists(atPath: boardsDirectory.path) else { return }
+Sources/KnowledgeBase/FactStore.swift | try FileManager.default.createDirectory(
+Sources/KnowledgeBase/FactStore.swift | try FileManager.default.createDirectory(at: boardsDirectory, withIntermediateDirectories: true)
+Sources/KnowledgeBase/FactStore.swift | try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+Sources/KnowledgeBase/FactStore.swift | try FileManager.default.moveItem(at: source, to: destination)
+Sources/KnowledgeBase/FactStore.swift | try FileManager.default.removeItem(at: memoryURL(for: boardID))
+Sources/KnowledgeBase/FactStore.swift | try? FileManager.default.removeItem(at: lockURL)
+Sources/KnowledgeBase/FactStore.swift | try? FileManager.default.removeItem(at: staged)
+Sources/KnowledgeBase/GitObjectReader.swift | FileManager.default.fileExists(atPath: path.path) else {
+Sources/KnowledgeBase/GitObjectReader.swift | guard FileManager.default.fileExists(atPath: gitEntry.path, isDirectory: &isDirectory) else {
+Sources/KnowledgeBase/GitObjectReader.swift | guard let entries = try? FileManager.default.contentsOfDirectory(
+Sources/KnowledgeBase/MetadataCache.swift | _ = try FileManager.default.replaceItemAt(target, withItemAt: staged)
+Sources/KnowledgeBase/MetadataCache.swift | try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+Sources/KnowledgeBase/MetadataCache.swift | try? FileManager.default.removeItem(at: staged)
+Sources/KnowledgeBase/Recognition/BoardRecognitionTerms.swift | let files = ((try? FileManager.default.contentsOfDirectory(at: notes, includingPropertiesForKeys: nil)) ?? [])
+Sources/KnowledgeBase/RepoContext.swift | guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory),
+Sources/KnowledgeBase/RepoContext.swift | guard let enumerator = FileManager.default.enumerator(
+Sources/KnowledgeBase/SourceResolver.swift | guard FileManager.default.fileExists(atPath: canonicalCandidate.path) else {
+Sources/KnowledgeBase/WorkingMemory/WorkingMemoryStore.swift | FileManager.default.fileExists(atPath: sessionFacts.url(for: sessionID).path),
+Sources/PerceiveCore/Input/PasteIntake.swift | guard let base = try? FileManager.default.url(
+Sources/PerceiveCore/Input/PasteIntake.swift | try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+Sources/RuntimeCore/Config/BicycleGateway.swift | let dotEnv = DotEnv.parse(at: URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+Sources/RuntimeCore/Config/CanvasVersion.swift | Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "unknown"
+Sources/RuntimeCore/Config/CredentialSources.swift | public static func standard(repoPath: String = FileManager.default.currentDirectoryPath) -> [[String: String]] {
+Sources/RuntimeCore/Config/SupabaseProject.swift | let dotEnv = DotEnv.parse(at: URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+Sources/RuntimeCore/Files/DurableFile.swift | guard FileManager.default.createFile(atPath: url.path, contents: nil) else {
+Sources/RuntimeCore/Files/FileBlobStore.swift | guard let walker = FileManager.default.enumerator(
+Sources/RuntimeCore/Files/FileBlobStore.swift | try FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
+Sources/RuntimeCore/Files/FileBlobStore.swift | try FileManager.default.removeItem(at: url)
+Sources/RuntimeCore/Model/ModelFileLookup.swift | fileManager: FileManager = .default
+Sources/RuntimeCore/Model/ModelFileLookup.swift | private static func reason(candidate: URL, directory: URL, fileManager: FileManager) -> String {
+Sources/RuntimeCore/Settings/VoiceTuningStore.swift | try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+Sources/RuntimeCore/State/StateJournal.swift | FileManager.default.createFile(atPath: url.path, contents: nil)
+Sources/RuntimeCore/State/StateJournal.swift | directory: URL = FileManager.default.homeDirectoryForCurrentUser
+Sources/RuntimeCore/State/StateJournal.swift | if !FileManager.default.fileExists(atPath: url.path) {
+Sources/RuntimeCore/State/StateJournal.swift | public init(directory: URL = FileManager.default.homeDirectoryForCurrentUser
+Sources/RuntimeCore/State/StateJournal.swift | try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+Sources/RuntimeCore/Tracing/ModelTrace.swift | ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".canvas-mac/model-traces", isDirectory: true)
+Sources/RuntimeCore/Tracing/ModelTrace.swift | guard FileManager.default.createFile(atPath: path.path, contents: nil, attributes: [.posixPermissions: 0o600]) else {
+Sources/RuntimeCore/Tracing/ModelTrace.swift | try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+Sources/Stage/Canvas/BoardCanvasCoordinator+Editable.swift | try? FileManager.default.removeItem(at: url)
+Sources/Stage/Canvas/BoardCanvasCoordinator+Editable.swift | } else if FileManager.default.fileExists(atPath: path) {
+Sources/Stage/Canvas/CanvasDrawer.swift | repoPath: String = FileManager.default.currentDirectoryPath,
+Sources/Stage/Canvas/EvidenceLink.swift | guard FileManager.default.fileExists(atPath: resolved.path, isDirectory: &isDirectory),
+Sources/Stage/Canvas/IslandLink.swift | FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+Sources/Stage/Speech/SpeechModel.swift | guard FileManager.default.fileExists(atPath: folder.path, isDirectory: &isDirectory),
+Sources/Stage/Speech/SpeechModel.swift | let exists = FileManager.default.fileExists(
+Sources/Stage/Speech/SpeechModel.swift | try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+Sources/Stage/Walk/AppBoardState.swift | guard inside(path), FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory),

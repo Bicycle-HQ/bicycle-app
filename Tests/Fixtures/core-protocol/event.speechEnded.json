@@ -1,0 +1,24 @@
+{
+  "body" : {
+    "heard" : {
+      "chunks" : [
+        {
+          "playback" : "complete",
+          "playedText" : "Hello there.",
+          "text" : "Hello there."
+        },
+        {
+          "playback" : "notPlayed",
+          "playedText" : "",
+          "text" : "And more."
+        }
+      ],
+      "isEstimate" : false,
+      "playedSeconds" : 0.8,
+      "text" : "Hello there."
+    },
+    "id" : "u-1"
+  },
+  "type" : "speechEnded",
+  "v" : 1
+}

@@ -1,0 +1,293 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bicycle://presentation-skills/agent-run/contract.json",
+  "title": "Agent run plan",
+  "description": "The plan that gets the person and a coding agent on the same page before any work starts. Write all text in ASD-STE100 Simplified Technical English: one idea in each sentence, 20 words or fewer in a sentence, active voice, simple tenses, one term for each thing. Never name a model or a provider.",
+  "type": "object",
+  "properties": {
+    "phase": {
+      "description": "Where the loop is. Bicycle sets it; write `understand` when you fill the plan.",
+      "type": "string",
+      "enum": ["understand", "sharpen", "shape", "dispatch", "sent"]
+    },
+    "goal_said_back": {
+      "description": "What the voice says first: the goal in the person's own terms, in one or two plain sentences. For example: \"You want the speaker button to replay the walk too, not only speak the line.\" No code names and no lists.",
+      "type": "string",
+      "minLength": 1
+    },
+    "goal": {
+      "description": "The one goal of the work, in one sentence. Say what it does for the person, not what it is called.",
+      "type": "string",
+      "minLength": 1
+    },
+    "size": {
+      "description": "`small`: one or two files, one behaviour. `medium`: a few files, one feature. `large`: many files, or a new part of the system.",
+      "type": "string",
+      "enum": ["small", "medium", "large"]
+    },
+    "risky": {
+      "description": "True when the work touches saved data, money, security, or something hard to undo.",
+      "type": "boolean"
+    },
+    "risk": {
+      "description": "Why the work is risky, in one sentence. Empty when it is not.",
+      "type": "string"
+    },
+    "questions": {
+      "description": "The open decisions, the most important first. A question another question depends on comes first. At most three that change the build for a small task.",
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "description": "A short id, for example \"q1\".", "type": "string", "minLength": 1 },
+          "ask": { "description": "The question, in one plain sentence that the voice can say. For example: \"Should the replay start from the first step?\"", "type": "string", "minLength": 1 },
+          "recommended": { "description": "The answer you recommend, in a few words that complete the question. For example: \"Yes, from the first step.\"", "type": "string", "minLength": 1 },
+          "why": { "description": "Why you recommend it, in one short sentence.", "type": "string" },
+          "options": {"description": "Other answers the person may give, in a few words each. Empty when yes or no is enough. For show \"diagram\" or \"mockup\", write every option as an object, the recommended one included, each with its figure or html.", "type": "array", "maxItems": 4, "items": {"anyOf": [{"type": "string"}, {"type": "object", "properties": {"title": {"description": "The option, in a few words.", "type": "string", "minLength": 1}, "figure": {"description": "Only for show \"diagram\": this option as a small Flow (the island's Flow(nodes, edges)). Two to six nodes. Use the same node ids in every option's figure, so the person sees one picture change. Give tone \"accent\" only to the node this option changes.", "type": "object", "properties": {"nodes": {"type": "array", "minItems": 1, "maxItems": 8, "items": {"type": "object", "properties": {"id": {"description": "A short id, the same in every option.", "type": "string", "minLength": 1}, "label": {"description": "What the box is called, in one to three words.", "type": "string", "minLength": 1}, "detail": {"description": "What the box is, in three or four words.", "type": "string"}, "tone": {"type": "string", "enum": ["neutral", "accent", "warning", "good"]}, "shape": {"description": "The box's shape: \"box\" (default) for a step or a part, \"decision\" for a choice, \"start\" or \"end\" for where a flow begins or ends, \"store\" for where data is kept.", "type": "string", "enum": ["box", "decision", "start", "end", "store"]}}, "required": ["id", "label"], "additionalProperties": false}}, "edges": {"type": "array", "items": {"type": "object", "properties": {"from": {"description": "A node id.", "type": "string"}, "to": {"description": "A node id.", "type": "string"}, "carries": {"description": "What moves along the arrow. Never empty.", "type": "string", "minLength": 1}}, "required": ["from", "to", "carries"], "additionalProperties": false}}}, "required": ["nodes", "edges"], "additionalProperties": false}, "html": {"description": "Only for show \"mockup\": this option as one small static screen in HTML. Inline styles only. No script, no form, no link and no image from the network. At most 2000 characters.", "type": "string"}}, "required": ["title"], "additionalProperties": false}]}},
+          "changes_build": { "description": "True when the answer changes what gets built. Bicycle asks only these questions.", "type": "boolean" },
+          "before_start": { "description": "True only when the work cannot start without the person's answer: where the change goes (the project, repo or service) when the material shows the project has no place for it, or a fork the whole build depends on. Bicycle never picks it and asks it before anything is sent. False for every other question.", "type": "boolean" },
+          "cost_if_wrong": { "description": "What a wrong answer costs: rework, lost data, a wrong screen. One short sentence.", "type": "string" },
+          "show": {"description": "How the card shows the options. \"text\": a button for each option. \"diagram\": each option as a small figure (each option has a figure). \"mockup\": each option as a small screen (each option has html). Ask: would the person understand this better by seeing it than by reading it? Only then use diagram or mockup. Scope, trade-offs and requirements are always text. A question about a screen is not visual by default. A diagram or mockup question has two to four options, and recommended is the title of one of them.", "type": "string", "enum": ["text", "diagram", "mockup"]}
+        },
+        "required": ["id", "ask", "recommended", "why", "changes_build"],
+        "additionalProperties": false
+      }
+    },
+    "decisions": {
+      "description": "Choices that are easy to undo, made now and stated instead of asked. Bicycle adds each answered question here too.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "question_id": { "description": "The id of the question it answers, or \"\" for a stated choice.", "type": "string" },
+          "what": { "description": "The decision, in one plain sentence.", "type": "string", "minLength": 1 },
+          "why": { "description": "Why, in one short sentence.", "type": "string" },
+          "by": { "description": "`stated`: made by the plan because it is easy to undo. `recommended`: the person said yes to the recommendation. `person`: the person gave their own answer.", "type": "string", "enum": ["stated", "recommended", "person"] },
+          "source": { "description": "Where the decision comes from. `design`: the design doc settles it. `stated`: your own call, because it is easy to undo.", "type": "string", "enum": ["design", "stated"] },
+          "cost_if_wrong": { "description": "What it costs when this decision is wrong, in one short sentence.", "type": "string" }
+        },
+        "required": ["what", "by"],
+        "additionalProperties": false
+      }
+    },
+    "parked": {
+      "description": "Questions that cannot be answered now. Bicycle shows them as a list and does not ask them again.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "question_id": { "type": "string" },
+          "ask": { "type": "string", "minLength": 1 },
+          "why": { "description": "Why it waits, in one short sentence.", "type": "string" }
+        },
+        "required": ["ask"],
+        "additionalProperties": false
+      }
+    },
+    "assumptions": {
+      "description": "What the plan takes as true and has not checked, one short sentence each. Bicycle shows them at Shape so the person can correct them. The agent checks each one before it relies on it.",
+      "type": "array",
+      "maxItems": 8,
+      "items": { "type": "string" }
+    },
+    "shape": {
+      "description": "What will change.",
+      "type": "object",
+      "properties": {
+        "before": { "description": "What the person sees today, in one or two sentences, in the person's words. Empty when the material does not show it; never write that it is unknown or not verified.", "type": "string" },
+        "after": { "description": "What the person sees when the work is done, in one or two sentences.", "type": "string" },
+        "parts": {
+          "description": "The parts of the code the work touches, from the code graph hits in the material. Do not invent a path.",
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": { "description": "The repository path.", "type": "string", "minLength": 1 },
+              "symbol": { "description": "The type or function, or \"\".", "type": "string" },
+              "why": { "description": "What changes there, in one short sentence.", "type": "string" }
+            },
+            "required": ["path", "why"],
+            "additionalProperties": false
+          }
+        },
+        "out_of_scope": { "description": "What the work does not change.", "type": "array", "items": { "type": "string" } },
+        "links": {
+          "description": "What moves from one part to another, when the work moves data, calls or events between parts. Bicycle draws the parts as a data flow from these. Each end is a path from `parts`, written exactly. Empty when one part changes alone, or when the material does not show what moves.",
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": { "description": "The path of the part the thing leaves, exactly as in `parts`.", "type": "string", "minLength": 1 },
+              "to": { "description": "The path of the part the thing reaches, exactly as in `parts`.", "type": "string", "minLength": 1 },
+              "carries": { "description": "What moves, in a few words, for example \"each saved order\" or \"the retry count\".", "type": "string", "minLength": 1 }
+            },
+            "required": ["from", "to", "carries"],
+            "additionalProperties": false
+          }
+        },
+        "slices": {
+          "description": "The work in vertical slices, in order. Slice 0 is a tracer bullet: the thinnest path through every layer, end to end. Each slice can be shown or checked on its own. Small work has one or two slices.",
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "properties": {
+              "do": { "description": "The slice, in one sentence.", "type": "string", "minLength": 1 },
+              "check": { "description": "How to show or check this slice on its own: a test, a screen or a command.", "type": "string", "minLength": 1 }
+            },
+            "required": ["do", "check"],
+            "additionalProperties": false
+          }
+        },
+        "steps": {
+          "description": "Older plans only. Write `slices` instead.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "do": { "description": "The step, in one sentence.", "type": "string", "minLength": 1 },
+              "check": { "description": "What the person can check when the step ends: a test, a screen or a command.", "type": "string", "minLength": 1 }
+            },
+            "required": ["do", "check"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["before", "after", "parts", "out_of_scope"],
+      "additionalProperties": false
+    },
+    "brief": {
+      "description": "What the agent gets when the person says go.",
+      "type": "object",
+      "properties": {
+        "task": { "description": "The work, as one instruction in plain words. Never say what is open or not yet decided: Bicycle lists the decisions after it, each with its source.", "type": "string", "minLength": 1 },
+        "context": { "description": "What the agent must know: the parts, the out-of-scope list and the slices.", "type": "string" },
+        "done_when": { "description": "The checks that prove the work is done. Each check can fail: it names a command, a test or a screen, and what it must show. Never only \"it works\".", "type": "array", "items": { "type": "string" } },
+        "failure_modes": {
+          "description": "Up to five likely ways the work fails, the most likely first, each with the check that catches it.",
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "properties": {
+              "failure": { "description": "The failure, in one sentence.", "type": "string", "minLength": 1 },
+              "check": { "description": "The check that catches it.", "type": "string", "minLength": 1 }
+            },
+            "required": ["failure", "check"],
+            "additionalProperties": false
+          }
+        },
+        "stop_when": { "description": "Stop conditions for this work beside the four Bicycle always adds: a step that cannot be undone, a security-sensitive step, a side effect outside the folder, a broken plan. Usually empty.", "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["task", "done_when"],
+      "additionalProperties": false
+    },
+    "sources": {
+      "description": "Each source you read: the board, the knowledge base, git or the code graph.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": { "type": "string", "enum": ["board", "kb", "git", "graph", "chat", "other"] },
+          "ref": { "type": "string" },
+          "says": { "type": "string" }
+        },
+        "required": ["kind", "ref", "says"],
+        "additionalProperties": false
+      }
+    },
+    "not_verified": {
+      "description": "Each fact that you are not sure of.",
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "required": ["goal_said_back", "goal", "size", "risky", "questions", "shape", "brief"],
+  "additionalProperties": false,
+  "x-bicycle": {
+    "description": "How Bicycle presents this plan. Bicycle reads this block. No model gets it.",
+    "layers": ["code"],
+    "sections": {
+      "goal": "The goal",
+      "questions": "Open questions",
+      "decisions": "Working brief",
+      "parked": "Parked for later",
+      "before-after": "What you will see",
+      "parts": "Parts it touches",
+      "out-of-scope": "Out of scope",
+      "steps": "Steps",
+      "slices": "Slices",
+      "assumptions": "Assumptions",
+      "done-when": "Done when",
+      "builder-check": "Builder check",
+      "verdicts": "Done-when checks",
+      "brief": "The brief",
+      "helpers": "Helpers",
+      "status": "Status",
+      "flags": "Flags",
+      "asked-did": "Asked and did",
+      "next": "Next",
+      "check": "Trying to break it"
+    },
+    "fields": {
+      "goal": "goal",
+      "size": "goal",
+      "questions": "questions",
+      "decisions": "decisions",
+      "parked": "parked",
+      "shape": "before-after"
+    },
+    "phases": {
+      "understand": ["goal"],
+      "sharpen": ["goal", "decisions", "questions", "parked"],
+      "shape": ["goal", "decisions", "questions", "assumptions", "before-after", "parts", "out-of-scope", "steps", "done-when", "builder-check", "parked"],
+      "dispatch": ["goal", "decisions", "questions", "assumptions", "before-after", "parts", "out-of-scope", "steps", "builder-check", "brief"],
+      "running": ["goal", "helpers", "brief"],
+      "back": ["goal", "found", "status", "verdicts", "flags", "check", "asked-did", "next", "helpers"]
+    },
+    "phase_labels": {
+      "understand": "Understand",
+      "sharpen": "Sharpen",
+      "shape": "Shape",
+      "dispatch": "Go",
+      "running": "Running",
+      "back": "Back"
+    },
+    "question_limits": {
+      "small": 3,
+      "medium": 4,
+      "large": 0
+    },
+    "interrogate_when": ["large", "risky"],
+    "adversary_when": ["medium", "large", "risky"],
+    "risky_paths": ["audio", "floor", "journal", "migration", "schema", "database", "storage"],
+    "quick_sources": ["board", "kb", "git", "graph"],
+    "deep_target": "same-island",
+    "prompts": {
+      "voice": "voice.md",
+      "island": "island.md",
+      "quick_fill": "quick-fill.md",
+      "quick_fill_design": "quick-fill-design.md",
+      "quick_fill_retry": "quick-fill-retry.md",
+      "quick_fill_not_json": "quick-fill-not-json.md",
+      "builder_check": "builder-check.md", "job_line": "job-line.md", "builder_check_job": "builder-check-job.md", "adversary": "adversary.md", "adversary_job": "adversary-job.md", "adversary_first": "adversary-first.md", "adversary_again": "adversary-again.md"
+    },
+    "voice": {
+      "description": "Which plan fields the voice gets, and with which label.",
+      "spoken_gist": "goal_said_back",
+      "spoken_gist_label": "The goal, said back (say this first, in your own words)",
+      "gist": [
+        { "label": "Goal", "field": "goal" },
+        { "label": "Size", "field": "size" },
+        { "label": "What the person sees today", "field": "shape.before" },
+        { "label": "What the person sees after", "field": "shape.after" }
+      ],
+      "lists": [
+        { "label": "Decisions", "field": "decisions", "name": "what", "detail": "why", "limit": 8 }
+      ]
+    }
+  }
+}

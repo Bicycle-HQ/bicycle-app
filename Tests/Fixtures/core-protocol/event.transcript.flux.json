@@ -1,0 +1,10 @@
+{
+  "body" : {
+    "event" : "eagerEndOfTurn",
+    "partial" : "show me the",
+    "turnEnd" : false,
+    "turnIndex" : 2
+  },
+  "type" : "transcript",
+  "v" : 1
+}

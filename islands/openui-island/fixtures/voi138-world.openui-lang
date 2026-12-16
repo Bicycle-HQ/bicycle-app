@@ -1,0 +1,26 @@
+# A hand-run fixture for VOI-138 — R5 of the explanation ladder.
+#
+# One oven, and the two knobs a baker actually turns. The function is the
+# arithmetic the report states: a hotter oven bakes faster, and the loaves an
+# hour follow from how many trays fit and how long each bake takes. The
+# sequence under the sliders quotes both readouts through {loaves} and {bake},
+# so the picture moves with the knobs; it is drawn once here and named only in
+# the world, never in root.
+
+header = CardHeader("What the oven can do", "Two knobs, and what they cost you in loaves an hour.")
+
+p1 = Prose("The oven bakes one tray at a time. Raising the temperature shortens each bake, so the trays come round faster; adding trays does nothing to the bake itself, only to how many loaves are waiting when it ends.", [])
+
+t = WorldInput("trays", "Trays in the oven", 1, 8, 1, 4, "trays")
+h = WorldInput("heat", "Temperature", 180, 260, 5, 220, "°C")
+r1 = WorldReadout("loaves", "Loaves an hour", "loaves")
+r2 = WorldReadout("bake", "Bake time", "min")
+
+m1 = SequenceMessage("Bench", "Oven", "a tray goes in", "")
+m2 = SequenceMessage("Oven", "Rack", "{loaves} an hour come out", "{bake}")
+bakes = Sequence(["Bench", "Oven", "Rack"], [m1, m2])
+
+w1 = World("One oven, one morning", [t, h], [r1, r2], "const bake = 60 - (i.heat - 180) / 4; return { loaves: i.trays * 60 / bake, bake };", [bakes], "proofing time, the queue at the counter, and the minutes the door stands open")
+
+ev = Evidence(["docs/bakery/oven-notes.md:12-30"])
+root = Card([header, p1, w1, ev])

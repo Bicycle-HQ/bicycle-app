@@ -1,0 +1,15 @@
+{
+  "body" : {
+    "boardID" : "6B1F4E2A-0C3D-4E5F-8A9B-1C2D3E4F5A6B",
+    "frame" : {
+      "height" : 380,
+      "width" : 520,
+      "x" : 900,
+      "y" : 40
+    },
+    "islandID" : "island-1",
+    "op" : "setFrame"
+  },
+  "type" : "board",
+  "v" : 1
+}

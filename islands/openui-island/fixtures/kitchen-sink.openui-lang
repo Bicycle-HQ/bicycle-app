@@ -1,0 +1,115 @@
+# A hand-run fixture for the VOI-100 island bundle, extended by VOI-77.
+#
+# It exercises Stats, TaggedItem, ToolCall/ToolResult, BarChart, TextCallout,
+# Table, Steps, Sequence, Flow and Buttons in ONE document — and it does it
+# across three unrelated subjects, a test-suite report, a loaf of bread and a
+# container quay, on purpose.
+# The rule the owner set on 2026-09-08 is that these components have to look
+# appealing BY RULE, for any subject; a fixture built around one domain would
+# only prove they look appealing when tuned to it. Nothing here is finance,
+# and no component knows what a "suite", a "crumb" or a "reefer" is.
+#
+#
+# The quay section is VOI-77's, and it is there to be looked at rather than
+# parsed. Three things in it are deliberate:
+#   - `p5` names a lane the Sequence does not have, and `g6` names a node the
+#     Flow does not have. Both must draw as WARNING ROWS. The parser drops
+#     unresolved children silently already (CONTRACT.md section 6); a diagram
+#     that quietly lost a step would be the second silent path.
+#   - `p2` and `p3` carry durations and `p1`/`p4` do not, so the vertical gaps
+#     in the figure should be visibly unequal. That is the whole point of a
+#     sequence over three boxes in a row: time reads as time.
+#   - `f2` carries a `detail` and the `accent` tone, and the Flow carries a
+#     `title`. The accent is on the ONE node the shift actually changed — the
+#     yard stack — because a second accent node would stop the first from
+#     reading as the answer. VOI-77b added all three as trailing optional
+#     arguments, so `f4` and `f5` still call the two-argument form.
+#   - `portDecline` is the shape rule 7 asks for when the material does not
+#     state a leg — the decline, not a plausible guess. A diagram guesses
+#     louder than prose, because nobody double-checks a picture.
+#
+# Lines starting with # are not statements and the island reports them as
+# skipped, which is itself worth seeing once.
+#
+# To load it during `npm run dev` (Vite serves the project root):
+#   islandAPI.setDocument(await (await fetch("/fixtures/kitchen-sink.openui-lang")).text(), false)
+# In the app, hand it to whatever calls `IslandOutbound.setDocument`.
+
+root = Card([hdr, lede, tally, sections, note, actions])
+
+hdr = CardHeader("Two runs, one afternoon", "A test suite and a loaf, neither of which knows about the other")
+lede = TextContent("Both jobs finished. One of them came out the way it was supposed to.")
+
+tally = Stats([tallyA, tallyB, tallyC, tallyD])
+tallyA = Stat("Suites run", "14", "2 skipped")
+tallyB = Stat("Assertions", "1,204", "none flaky")
+tallyC = Stat("Bulk ferment", "4 h 20 m", "at 24 C")
+tallyD = Stat("Oven spring", "38 mm", "measured cold")
+
+sections = SectionBlock([runItem, bakeItem, portItem])
+
+runItem = SectionItem("run", "The suite", [runList, runChart, runTrail])
+
+runList = ListBlock([r1, r2, r3, r4])
+r1 = TaggedItem("PASS", "Parser holds every prop order it claims", "good")
+r2 = TaggedItem("PASS", "Renderer draws each registered component once", "good")
+r3 = TaggedItem("SKIP", "Network fixtures were not recorded for this branch", "warning")
+r4 = TaggedItem("SLOW", "The streaming suite takes 40 s of the 3 min", "accent")
+
+runChart = BarChart(runLabels, [runSeries])
+runLabels = ["Parser", "Renderer", "Streaming", "Prompt"]
+runSeries = Series("Seconds", [18, 26, 40, 9])
+
+runTrail = ToolCall("runTrail", "Ran the suites the change touches", "run_suite", "swift test --filter 'Parser|Renderer|Streaming|Prompt'", [runThought, runResult])
+runThought = TextContent("Four suites, not the whole 159-file build — the rest cannot see this change.")
+runResult = ToolResult("14 passed, 0 failed, 2 skipped in 3 min 40 s", "", "run_suite")
+
+bakeItem = SectionItem("bake", "The loaf", [bakeSteps, bakeTable, bakeTrail, bakeTrail2])
+
+bakeSteps = Steps([b1, b2, b3])
+b1 = StepsItem("Autolyse", "Flour and water only, 40 minutes, no salt yet.")
+b2 = StepsItem("Bulk ferment", "Four folds in the first two hours, then leave it alone.")
+b3 = StepsItem("Bake", "Twenty minutes covered at 250 C, twenty-five uncovered at 220 C.")
+
+bakeTable = Table([bakeCol1, bakeCol2, bakeCol3])
+bakeCol1 = Col("Stage", ["Autolyse", "Bulk", "Proof", "Bake"], "string")
+bakeCol2 = Col("Minutes", [40, 260, 55, 45], "number")
+bakeCol3 = Col("Temp C", [22, 24, 4, 250], "number")
+
+bakeTrail = ToolCall("bakeTrail", "Read the oven log for the bake", "read_file", "logs/bake-2026-09-08.txt", [bakeResult])
+bakeResult = ToolResult("Peak 251 C, door opened once at 00:20", "", "read_file")
+
+bakeTrail2 = ToolCall("bakeTrail2", "Looked for the proofing photo", "read_file", "photos/proof-final.heic", [bakeResult2, bakeWarn])
+bakeResult2 = ToolResult("", "no such file: photos/proof-final.heic", "read_file")
+bakeWarn = Callout("warning", "Nothing to compare against", "The crumb shot was never taken, so the proof time is the baker's word.")
+
+portItem = SectionItem("port", "The quay", [portSeq, portFlow, portDecline])
+
+portSeq = Sequence(portLanes, [p1, p2, p3, p4, p5])
+portLanes = ["Ship", "Crane", "Yard", "Truck"]
+p1 = SequenceMessage("Ship", "Crane", "hatch open, first box hooked", "")
+p2 = SequenceMessage("Crane", "Yard", "box on the stack", "90 s")
+p3 = SequenceMessage("Yard", "Yard", "restack to reach the chilled row", "6 min")
+p4 = SequenceMessage("Yard", "Truck", "handed to the driver", "")
+p5 = SequenceMessage("Yard", "Customs", "papers walked over", "")
+
+portFlow = Flow([f1, f2, f3, f4, f5], [g1, g2, g3, g4, g5, g6], "The quay, end to end")
+f1 = FlowNode("quay", "Quay", "where the crane lands them")
+f2 = FlowNode("yard", "Yard stack", "restacked this shift", "accent")
+f3 = FlowNode("chill", "Chilled row", "on shore power")
+f4 = FlowNode("gate", "Gate")
+f5 = FlowNode("rail", "Rail head")
+g1 = FlowEdge("quay", "yard", "dry boxes")
+g2 = FlowEdge("quay", "chill", "boxes still plugged in")
+g3 = FlowEdge("yard", "gate", "road-bound boxes")
+g4 = FlowEdge("chill", "gate", "chilled, on a genset")
+g5 = FlowEdge("yard", "rail", "block-train loads")
+g6 = FlowEdge("gate", "customs", "the paperwork")
+
+portDecline = Callout("warning", "The customs leg was not stated", "Nothing given says what customs receives or how long it holds a box, so it is not drawn. Ask for the gate log and the leg can be added.")
+
+note = TextCallout("neutral", "Why these two are in one card", "Nothing in this document is about either subject. Every block here is the same block a different answer would get.")
+
+actions = Buttons([act1, act2])
+act1 = Button("Show the skipped suites", Action([@ToAssistant("Which two suites were skipped, and what would it take to record their fixtures?")]), "primary")
+act2 = Button("Explain the oven spring", Action([@ToAssistant("What does 38 mm of oven spring tell me about the bulk ferment?")]), "secondary")

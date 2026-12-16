@@ -1,0 +1,16 @@
+{
+  "durationSeconds": 7.014,
+  "echoDelaySeconds": 0.48,
+  "echoGain": 0.32,
+  "farEndSampleRate": 24000,
+  "farEndSource": "macOS `say` -v Samantha, rendered at 24000 Hz (NOT PocketTTS)",
+  "nearEndEndSample": 88222,
+  "nearEndOnsetSample": 32000,
+  "nearEndOnsetSeconds": 2.0,
+  "nearEndSource": "Tests/Fixtures/tc1/17-stop.wav",
+  "nearEndTranscript": "stop",
+  "note": "VOI-90 echo-cancellation fixture. See scripts/generate-aec-fixtures.py.",
+  "reflectionDelaySeconds": 0.518,
+  "reflectionGain": 0.11,
+  "sampleRate": 16000
+}

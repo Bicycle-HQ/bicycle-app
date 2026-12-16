@@ -1,0 +1,83 @@
+# Design-lint exemptions. Format:  <File.swift>:<line>  <reason>
+#
+# This list ships populated on purpose. It is what lets the lint land before
+# the migration finishes, instead of after — and it shrinks visibly as screens
+# migrate, so it reads as a debt list rather than a config file.
+#
+# An entry with no reason FAILS the test. That is deliberate: a reason is what
+# stops this becoming a dumping ground.
+AcknowledgementsView.swift:60  not yet migrated — VOI-40 covers OutcomeCardView only
+AcknowledgementsView.swift:62  not yet migrated — VOI-40 covers OutcomeCardView only
+AcknowledgementsView.swift:66  not yet migrated — VOI-40 covers OutcomeCardView only
+AcknowledgementsView.swift:71  not yet migrated — VOI-40 covers OutcomeCardView only
+AcknowledgementsView.swift:73  not yet migrated — VOI-40 covers OutcomeCardView only
+AcknowledgementsView.swift:75  not yet migrated — VOI-40 covers OutcomeCardView only
+AcknowledgementsView.swift:80  not yet migrated — VOI-40 covers OutcomeCardView only
+AcknowledgementsView.swift:82  not yet migrated — VOI-40 covers OutcomeCardView only
+AcknowledgementsView.swift:91  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:53  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:55  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:71  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:74  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:75  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:82  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:125  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:126  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:128  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:147  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:148  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:149  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:162  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:170  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:171  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:179  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:200  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:203  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:237  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:242  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:243  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:248  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:252  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:264  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:269  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:270  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:277  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:306  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:307  not yet migrated — VOI-40 covers OutcomeCardView only
+OutcomeCardView.swift:319  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:68  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:79  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:100  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:102  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:104  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:105  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:138  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:141  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:155  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:178  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:179  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:190  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:196  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:198  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:201  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:212  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:239  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:252  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:304  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:321  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:323  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:335  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:348  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:351  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:374  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:375  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:391  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:392  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:394  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:401  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:404  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:462  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:467  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:469  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:478  not yet migrated — VOI-40 covers OutcomeCardView only
+VoicePanel.swift:491  not yet migrated — VOI-40 covers OutcomeCardView only

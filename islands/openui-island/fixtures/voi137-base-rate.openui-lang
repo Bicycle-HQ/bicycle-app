@@ -1,0 +1,23 @@
+# A hand-run fixture for VOI-137 — R4 of the explanation ladder.
+#
+# The base-rate question, asked before it is answered. The counts are drawn
+# ONCE as a Flow and named only in the reveal's gated array, so the figure is
+# in the document from the start but withheld until the reader commits to one
+# of the three choices. Nearly everyone says 1 in 2; the figure is what makes
+# the real answer stick.
+
+header = CardHeader("One positive test", "A disease 1 person in 100 has, and a test that wrongly flags 5 well people in 100.")
+
+pool = FlowNode("pool", "1,000 people", "before anyone is tested")
+sick = FlowNode("sick", "10 have it", "1 in 100")
+well = FlowNode("well", "990 do not", "the other 99")
+hits = FlowNode("hits", "10 test positive", "the test finds them")
+flags = FlowNode("flags", "50 test positive", "5 in 100 of the well")
+s1 = FlowEdge("pool", "sick", "1 in 100")
+s2 = FlowEdge("pool", "well", "99 in 100")
+s3 = FlowEdge("sick", "hits", "caught")
+s4 = FlowEdge("well", "flags", "wrongly flagged")
+counts = Flow([pool, sick, well, hits, flags], [s1, s2, s3, s4], "1,000 people, tested once")
+
+rv = Reveal("Your test comes back positive. How likely is it that you have the disease?", ["About 1 in 2", "About 1 in 6", "About 1 in 20"], "About 1 in 6", "Sixty people test positive and only ten of them have it, because there are so many more well people to get wrong.", [counts])
+root = Card([header, rv])

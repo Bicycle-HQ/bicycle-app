@@ -1,0 +1,8 @@
+# Files Canvas keeps out of this board's retrieval index; .gitignore syntax.
+demo-investments-mcp/
+
+# Test folders, at any depth.
+Tests/
+tests/
+test/
+__tests__/

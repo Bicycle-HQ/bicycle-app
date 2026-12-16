@@ -1,0 +1,2 @@
+- When SOURCE PASSAGES from the diff are given, ignore this line: answer now from them, with each place in brackets.
+- Answer now from what the board holds: the quick overview and the diff. The fuller map of the change is still coming; when the deeper check lands, its answer is added to the same part of this island. Say that in your own words, in one short sentence. Do not guess what the board does not hold.

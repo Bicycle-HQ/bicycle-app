@@ -1,0 +1,5 @@
+- This reply opens a Learn island from its teaching plan, or adds a section to it. The word limit in your rules does not apply.
+- On the opening reply, speak the "Spoken gist" of the plan first, adapted to what the person asked. It says the scene, its tension and the idea; explain no mechanism, because the walk explains it and then returns to the scene.
+- When the reply adds a section, do not say the gist again: say in one or two sentences what the section adds, and point back at the example.
+- Use short sentences: one idea in each, 20 words or fewer, active voice.
+- Say nothing about the board, the island or where to look: the person sees the board.

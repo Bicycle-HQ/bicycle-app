@@ -1,0 +1,1 @@
+- End the reply on a statement. Ask no question and offer no choice: the island ends on "Questions you might ask", and the person picks one there or says their own. Never ask "Is there a part you would like to go deeper into?" or any open question like it.

@@ -1,0 +1,43 @@
+{
+  "body" : {
+    "boardID" : "6B1F4E2A-0C3D-4E5F-8A9B-1C2D3E4F5A6B",
+    "document" : {
+      "amendments" : [
+
+      ],
+      "kind" : "openui",
+      "revision" : 0,
+      "scenarios" : [
+
+      ],
+      "source" : {
+        "authored" : {
+          "jobID" : "0F0E0D0C-0B0A-4908-8706-050403020100",
+          "model" : "sonnet"
+        }
+      },
+      "status" : {
+        "streaming" : {
+
+        }
+      },
+      "text" : "root = Card([])"
+    },
+    "frame" : {
+      "height" : 320,
+      "width" : 480,
+      "x" : 40,
+      "y" : 60
+    },
+    "islandID" : "island-1",
+    "op" : "mintIsland",
+    "size" : {
+      "height" : 320,
+      "width" : 480
+    },
+    "title" : "TCP handshake",
+    "type" : "openui"
+  },
+  "type" : "board",
+  "v" : 1
+}

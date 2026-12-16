@@ -1,0 +1,302 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bicycle://presentation-skills/brainstorm/contract.json",
+  "title": "Brainstorm plan",
+  "description": "The plan that helps the person decide what to build before anything is built. Write all text in ASD-STE100 Simplified Technical English: one idea in each sentence, 20 words or fewer in a sentence, active voice, simple tenses, one term for each thing. Never name a model or a provider.",
+  "type": "object",
+  "properties": {
+    "phase": {
+      "description": "Where the loop is. Bicycle sets it; write `look` when you fill the plan.",
+      "type": "string",
+      "enum": ["look", "why", "frontier", "playback", "approaches", "draft", "check", "approval", "approved", "handed_off"]
+    },
+    "said_back": {
+      "description": "What the voice says first: what the person wants, in their own terms, in one or two plain sentences. No code names and no lists.",
+      "type": "string",
+      "minLength": 1
+    },
+    "found": {
+      "description": "Facts the material gives, which Bicycle does not ask the person.",
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "properties": {
+          "fact": { "description": "The fact, in one plain sentence.", "type": "string", "minLength": 1 },
+          "source": { "type": "string", "enum": ["board", "kb", "git", "graph", "chat", "agent", "other"] },
+          "ref": { "description": "Where it is: a path, a note or a commit. Empty when none.", "type": "string" }
+        },
+        "required": ["fact", "source"],
+        "additionalProperties": false
+      }
+    },
+    "why_question": {
+      "description": "One open question about the purpose, which the voice asks first. No options and no recommended answer. It must not repeat the request: when the request already says the purpose, ask what it leaves open. For example: \"What should be different for your team when this exists?\"",
+      "type": "string",
+      "minLength": 1
+    },
+    "hypothesis": {
+      "description": "What you think the person wants, and how sure you are.",
+      "type": "object",
+      "properties": {
+        "text": { "description": "The hypothesis, in one sentence.", "type": "string" },
+        "confidence": { "description": "From 0 to 1.", "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "required": ["text", "confidence"],
+      "additionalProperties": false
+    },
+    "predicts_next_three": {
+      "description": "True when you can predict the person's answers to the next three questions. Then Bicycle stops asking and plays back.",
+      "type": "boolean"
+    },
+    "frontier": {
+      "description": "The open decisions, in dependency order: a question other questions depend on comes first. Only questions whose answer changes what gets built and that the request, the answers and the person's words leave open. A question the request already answers goes in decisions or left_to_builder, not here. Ask about the thing itself, in concrete terms; there is no fixed list of questions.",
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "description": "A short id, for example \"q1\". Keep the id of a question you wrote before.", "type": "string", "minLength": 1 },
+          "ask": { "description": "The question, in one plain sentence that the voice can say.", "type": "string", "minLength": 1 },
+          "recommended": { "description": "The answer you recommend, in a few words.", "type": "string", "minLength": 1 },
+          "why": { "description": "Why you recommend it, in one short sentence. Never only \"the request says so\": then the request answers the question, and it is not asked.", "type": "string" },
+          "options": {
+            "description": "Named answers the person can pick, shown as cards. Empty when yes or no is enough.",
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": { "description": "A short key, for example \"a\".", "type": "string", "minLength": 1 },
+                "title": { "description": "The option, in a few words.", "type": "string", "minLength": 1 },
+                "detail": { "description": "What it means, in one short sentence.", "type": "string" },
+                "figure": {"description": "Only for show \"diagram\": this option as a small Flow (the island's Flow(nodes, edges)). Two to six nodes. Use the same node ids in every option's figure, so the person sees one picture change. Give tone \"accent\" only to the node this option changes.", "type": "object", "properties": {"nodes": {"type": "array", "minItems": 1, "maxItems": 8, "items": {"type": "object", "properties": {"id": {"description": "A short id, the same in every option.", "type": "string", "minLength": 1}, "label": {"description": "What the box is called, in one to three words.", "type": "string", "minLength": 1}, "detail": {"description": "What the box is, in three or four words.", "type": "string"}, "tone": {"type": "string", "enum": ["neutral", "accent", "warning", "good"]}, "shape": {"description": "The box's shape: \"box\" (default) for a step or a part, \"decision\" for a choice, \"start\" or \"end\" for where a flow begins or ends, \"store\" for where data is kept.", "type": "string", "enum": ["box", "decision", "start", "end", "store"]}}, "required": ["id", "label"], "additionalProperties": false}}, "edges": {"type": "array", "items": {"type": "object", "properties": {"from": {"description": "A node id.", "type": "string"}, "to": {"description": "A node id.", "type": "string"}, "carries": {"description": "What moves along the arrow. Never empty.", "type": "string", "minLength": 1}}, "required": ["from", "to", "carries"], "additionalProperties": false}}}, "required": ["nodes", "edges"], "additionalProperties": false},
+                "html": {"description": "Only for show \"mockup\": this option as one small static screen in HTML. Inline styles only. No script, no form, no link and no image from the network. At most 2000 characters.", "type": "string"}
+              },
+              "required": ["key", "title"],
+              "additionalProperties": false
+            }
+          },
+          "depends_on": { "description": "The ids of questions that must be answered first.", "type": "array", "items": { "type": "string" } },
+          "owner": { "description": "`person`: a decision only the person can make. `agent`: a fact Bicycle can find; Bicycle looks it up and does not ask.", "type": "string", "enum": ["person", "agent"] },
+          "changes_build": { "description": "True when the answer changes what gets built.", "type": "boolean" },
+          "before_start": { "description": "True only when the work cannot start without the person's answer: where the change goes (the project, repo or service) when the material shows the project has no place for it, or a fork the whole build depends on. Bicycle never picks it and asks it before anything is sent. False for every other question.", "type": "boolean" },
+          "show": {"description": "How the card shows the options. \"text\": a button for each option. \"diagram\": each option as a small figure (each option has a figure). \"mockup\": each option as a small screen (each option has html). Ask: would the person understand this better by seeing it than by reading it? Only then use diagram or mockup. Scope, trade-offs and requirements are always text. A question about a screen is not visual by default. A diagram or mockup question has two to four options, and recommended is the title of one of them.", "type": "string", "enum": ["text", "diagram", "mockup"]}
+        },
+        "required": ["id", "ask", "recommended", "why", "owner", "changes_build"],
+        "additionalProperties": false
+      }
+    },
+    "decisions": {
+      "description": "Choices you made because they are easy to undo. The doc marks them as Bicycle's call.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "question_id": { "type": "string" },
+          "what": { "description": "The decision, in one plain sentence.", "type": "string", "minLength": 1 },
+          "why": { "type": "string" },
+          "by": { "type": "string", "enum": ["stated"] }
+        },
+        "required": ["what", "by"],
+        "additionalProperties": false
+      }
+    },
+    "approaches": {
+      "description": "Two or three approaches: minimal, ideal and lateral. Bicycle asks which one as the last question, with recommended_approach as its recommendation.",
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "description": "A short id, for example \"a1\".", "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "enum": ["minimal", "ideal", "lateral"] },
+          "title": { "description": "The approach, in a few words.", "type": "string", "minLength": 1 },
+          "summary": { "description": "What it is, in one or two sentences.", "type": "string", "minLength": 1 },
+          "gives_up": { "description": "What it gives up, in one sentence.", "type": "string" },
+          "effort": { "type": "string", "enum": ["small", "medium", "large"] },
+          "figure": {"description": "Only when the approaches differ in shape: this approach as a small Flow (the island's Flow(nodes, edges)). Give every approach one or none. Use the same node ids in each.", "type": "object", "properties": {"nodes": {"type": "array", "minItems": 1, "maxItems": 8, "items": {"type": "object", "properties": {"id": {"description": "A short id, the same in every option.", "type": "string", "minLength": 1}, "label": {"description": "What the box is called, in one to three words.", "type": "string", "minLength": 1}, "detail": {"description": "What the box is, in three or four words.", "type": "string"}, "tone": {"type": "string", "enum": ["neutral", "accent", "warning", "good"]}, "shape": {"description": "The box's shape: \"box\" (default) for a step or a part, \"decision\" for a choice, \"start\" or \"end\" for where a flow begins or ends, \"store\" for where data is kept.", "type": "string", "enum": ["box", "decision", "start", "end", "store"]}}, "required": ["id", "label"], "additionalProperties": false}}, "edges": {"type": "array", "items": {"type": "object", "properties": {"from": {"description": "A node id.", "type": "string"}, "to": {"description": "A node id.", "type": "string"}, "carries": {"description": "What moves along the arrow. Never empty.", "type": "string", "minLength": 1}}, "required": ["from", "to", "carries"], "additionalProperties": false}}}, "required": ["nodes", "edges"], "additionalProperties": false}
+        },
+        "required": ["id", "kind", "title", "summary", "gives_up", "effort"],
+        "additionalProperties": false
+      }
+    },
+    "recommended_approach": { "description": "The id of the approach you recommend, or \"\".", "type": "string" },
+    "recommended_why": { "description": "Why, in one sentence.", "type": "string" },
+    "design_figure": {
+      "description": "The design's shape, only when it has one. Bicycle draws it on the card and writes it in the design doc. kind \"user_flow\": the steps a user goes through. \"data_flow\": what moves between parts. \"states\": the states and the events that move between them. \"schema\": tables and their fields, as columns and rows (no nodes). Leave it out when the design has no shape: never force a picture.",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "enum": ["user_flow", "data_flow", "states", "schema"] },
+        "title": { "description": "What the picture shows, in a few words.", "type": "string" },
+        "nodes": {
+          "description": "Not for a schema. Two to ten boxes.",
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "description": "A short id.", "type": "string", "minLength": 1 },
+              "label": { "description": "What the box is called, in one to three words.", "type": "string", "minLength": 1 },
+              "detail": { "description": "What the box is, in three or four words.", "type": "string" },
+              "shape": { "description": "\"box\" (default) for a step, a part or a state; \"decision\" for a choice; \"start\" or \"end\" for where a flow begins or ends; \"store\" for where data is kept.", "type": "string", "enum": ["box", "decision", "start", "end", "store"] },
+              "tone": { "description": "\"accent\" only for the box the design adds or changes.", "type": "string", "enum": ["neutral", "accent", "warning", "good"] }
+            },
+            "required": ["id", "label"],
+            "additionalProperties": false
+          }
+        },
+        "edges": {
+          "description": "Not for a schema. One arrow for each move between two boxes.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": { "description": "A node id.", "type": "string" },
+              "to": { "description": "A node id.", "type": "string" },
+              "carries": { "description": "What moves along the arrow: the data, the user's action, or the event. Never empty.", "type": "string", "minLength": 1 }
+            },
+            "required": ["from", "to", "carries"],
+            "additionalProperties": false
+          }
+        },
+        "columns": { "description": "Only for a schema: the column names, two to six.", "type": "array", "maxItems": 6, "items": { "type": "string" } },
+        "rows": { "description": "Only for a schema: one row for each field, one cell for each column.", "type": "array", "maxItems": 12, "items": { "type": "array", "items": { "type": "string" } } }
+      },
+      "required": ["kind"],
+      "additionalProperties": false
+    },
+    "non_goals": { "description": "What this does not do.", "type": "array", "items": { "type": "string" } },
+    "premises": {
+      "description": "For a product idea: the premises the idea rests on, and how to check each.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "premise": { "type": "string", "minLength": 1 },
+          "check": { "type": "string" }
+        },
+        "required": ["premise"],
+        "additionalProperties": false
+      }
+    },
+    "actual_human": { "description": "The actual person who has the problem, as specific as the material allows. Empty when unknown.", "type": "string" },
+    "assumptions": { "description": "Assumptions to check before or while building.", "type": "array", "items": { "type": "string" } },
+    "kill_test": {
+      "description": "The test that says to stop or to continue, with a date.",
+      "type": "object",
+      "properties": {
+        "test": { "type": "string" },
+        "by_date": { "description": "A date as YYYY-MM-DD, or a time such as \"two weeks after release\".", "type": "string" }
+      },
+      "required": ["test", "by_date"],
+      "additionalProperties": false
+    },
+    "open_forks": {
+      "description": "Open choices left for later: what each needs to be settled.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fork": { "type": "string", "minLength": 1 },
+          "needs": { "type": "string", "enum": ["evidence", "taste"] }
+        },
+        "required": ["fork", "needs"],
+        "additionalProperties": false
+      }
+    },
+    "left_to_builder": {
+      "description": "Details that the request, the answers, the picked approach or the person's words already decide. Bicycle does not ask them. The builder takes the choice and states it.",
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "properties": {
+          "detail": { "description": "The detail, in one plain sentence.", "type": "string", "minLength": 1 },
+          "choice": { "description": "The recommended choice, in a few words.", "type": "string", "minLength": 1 },
+          "decided_by": { "description": "The id of the answered question that decides it, \"approach\" for the picked approach, \"words\" for the person's words, or \"request\" for the request.", "type": "string" }
+        },
+        "required": ["detail", "choice", "decided_by"],
+        "additionalProperties": false
+      }
+    },
+    "sources": {
+      "description": "Each source you read.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": { "type": "string", "enum": ["board", "kb", "git", "graph", "chat", "other"] },
+          "ref": { "type": "string" },
+          "says": { "type": "string" }
+        },
+        "required": ["kind", "ref", "says"],
+        "additionalProperties": false
+      }
+    },
+    "not_verified": { "description": "Each fact that you are not sure of.", "type": "array", "items": { "type": "string" } }
+  },
+  "required": ["said_back", "why_question", "frontier"],
+  "additionalProperties": false,
+  "x-bicycle": {
+    "description": "How Bicycle presents this plan. Bicycle reads this block. No model gets it.",
+    "sections": {
+      "intent": "Intent",
+      "why": "Why",
+      "questions": "Questions",
+      "found": "What we found",
+      "decisions": "Working brief",
+      "approaches": "Approaches",
+      "shape": "The design's shape",
+      "status": "Status"
+    },
+    "doc_sections": ["Intent", "What we found", "Decisions", "Approaches", "Shape", "Not doing", "Assumptions to check", "Kill or continue", "Left to the builder", "Open forks", "Open questions"],
+    "phases": {
+      "look": ["intent"],
+      "why": ["intent", "why", "questions"],
+      "frontier": ["intent", "decisions", "questions", "shape"],
+      "playback": ["intent", "decisions", "shape"],
+      "approaches": ["intent", "decisions", "approaches", "shape"],
+      "draft": ["intent", "decisions", "shape", "questions", "status"],
+      "check": ["intent", "decisions", "shape", "questions", "status"],
+      "approval": ["intent", "decisions", "shape", "questions", "status"],
+      "approved": ["intent", "shape", "status"],
+      "handed_off": ["intent", "shape", "status"]
+    },
+    "phase_labels": {
+      "look": "Look",
+      "why": "Why",
+      "frontier": "Questions",
+      "playback": "Playback",
+      "approaches": "Approaches",
+      "draft": "Draft",
+      "check": "Builder check",
+      "approval": "Approval",
+      "approved": "Approved",
+      "handed_off": "Handed to the agent run"
+    },
+    "frontier_round": 1,
+    "approaches": { "min": 2, "max": 3 },
+    "builder_check": { "when": "draft", "rounds": 1, "max_questions": 5 },
+    "fact_runs_max": 3,
+    "design_path": "docs/designs/{date}-{slug}.md",
+    "quick_sources": ["board", "kb", "git", "graph"],
+    "handoff": { "skill_subject": "work-request", "prefill": ["understand", "sharpen"] },
+    "prompts": {
+      "voice": "voice.md",
+      "island": "island.md",
+      "doc": "doc.md",
+      "quick_fill": "quick-fill.md",
+      "quick_fill_retry": "quick-fill-retry.md",
+      "quick_fill_not_json": "quick-fill-not-json.md",
+      "refill": "refill.md",
+      "look_first": "look-first.md",
+      "builder_check": "builder-check.md", "builder_check_job": "builder-check-job.md", "look_first_job": "look-first-job.md"
+    },
+    "voice": {
+      "description": "Which plan fields the voice gets, and with which label.",
+      "spoken_gist": "said_back",
+      "spoken_gist_label": "What the person wants, said back (say this first, in your own words)"
+    }
+  }
+}

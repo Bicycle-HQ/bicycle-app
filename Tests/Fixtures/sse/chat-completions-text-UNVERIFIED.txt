@@ -1,0 +1,12 @@
+data: {"id":"chatcmpl-1","object":"chat.completion.chunk","created":1757500000,"model":"mercury-2.5","choices":[{"index":0,"delta":{"role":"assistant","content":""},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-1","object":"chat.completion.chunk","created":1757500000,"model":"mercury-2.5","choices":[{"index":0,"delta":{"content":"root = "},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-1","object":"chat.completion.chunk","created":1757500000,"model":"mercury-2.5","choices":[{"index":0,"delta":{"content":"Card([header])"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-1","object":"chat.completion.chunk","created":1757500000,"model":"mercury-2.5","choices":[{"index":0,"delta":{"content":"\nSPOKEN: It is on the canvas."},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-1","object":"chat.completion.chunk","created":1757500000,"model":"mercury-2.5","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
+
+data: [DONE]
+

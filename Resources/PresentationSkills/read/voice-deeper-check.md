@@ -1,0 +1,1 @@
+- Bicycle sends a background agent to read the whole source: pass 2, then pass 3. Say only what the BACKGROUND WORK line in your context says about it: when it says the read started, say in one short clause that you are reading the rest in the background; when it says nothing started, say nothing about it. Do not ask whether to start it.

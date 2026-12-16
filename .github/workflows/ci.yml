@@ -1,0 +1,12 @@
+# Builds the app and runs the portable tests on every push and pull request.
+name: CI
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: recursive }
+      - run: ./scripts/build-localvqe.sh
+      - run: swift build
+      - run: ./scripts/check-portable-imports.sh

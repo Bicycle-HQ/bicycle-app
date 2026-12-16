@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Hardened runtime entitlements for Bicycle.app, applied by
+     scripts/release.sh to the main executable only. Each one is here because
+     the hardened runtime blocks the feature without it; docs/releasing.md
+     lists the evidence. The helpers (px0, entire-graph, CanvasVoiceNarrator)
+     and Sparkle's helpers are signed with none. -->
+<plist version="1.0">
+<dict>
+	<!-- Talk: AVAudioEngine's input node. Without it the hardened runtime
+	     hands the app silence and never shows the microphone prompt. -->
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+	<!-- Eye scrolling: AVCaptureDevice video input. -->
+	<key>com.apple.security.device.camera</key>
+	<true/>
+</dict>
+</plist>

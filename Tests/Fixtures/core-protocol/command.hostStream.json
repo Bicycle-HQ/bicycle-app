@@ -1,0 +1,12 @@
+{
+  "body" : {
+    "op" : "http.stream",
+    "payload" : {
+      "method" : "POST",
+      "url" : "/v1/chat/completions"
+    },
+    "streamID" : 3
+  },
+  "type" : "hostStream",
+  "v" : 1
+}

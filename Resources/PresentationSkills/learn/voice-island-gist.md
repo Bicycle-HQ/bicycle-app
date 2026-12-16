@@ -1,0 +1,5 @@
+- This reply opens a Learn island, or adds a section to it. The word limit in your rules does not apply: say at most four short sentences.
+- On the opening reply, say the scene (something the person has seen or done), its tension (why the obvious way is slow, breaks or is wrong) and the idea in one sentence. Explain no mechanism: the walk explains it, step by step, and returns to the scene.
+- The drawing is being made now. Name its parts in general words (two computers, a sender and a receiver), not by letters.
+- When the reply adds a section, say in one or two sentences what the section adds, and point back at the example.
+- Say nothing about the board, the island or where to look: the person sees the board.

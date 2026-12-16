@@ -1,0 +1,6 @@
+{"body":{"values":{"captions":true,"skillPacks":[],"speakTypedReplies":false,"teachingDepth":"standard","ttsVoice":"maya","unsureBand":"ask","voiceModel":"saral-fast"}},"type":"settings","v":1}
+{"body":{"boardID":"6B1F0C2A-3D4E-4F50-8A61-72B3C4D5E6F7","frame":{"height":220,"width":300,"x":780,"y":40},"islandID":"island-activity","op":"mintIsland","size":{"height":220,"width":300},"title":"Activity","type":"activity"},"type":"board","v":1}
+{"body":{"boardID":"6B1F0C2A-3D4E-4F50-8A61-72B3C4D5E6F7","frame":{"height":480,"width":720,"x":40,"y":40},"islandID":"island-main","op":"mintIsland","size":{"height":480,"width":720},"title":"Sketch","type":"excalidraw"},"type":"board","v":1}
+{"body":{"state":"thinking"},"type":"turnState","v":1}
+{"body":{"text":"A heap is a tree where every parent is smaller than its children, so the smallest item is always on top. "},"type":"caption","v":1}
+{"body":{"state":"off"},"type":"turnState","v":1}

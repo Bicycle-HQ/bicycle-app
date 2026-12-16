@@ -1,0 +1,26 @@
+{
+  "body" : {
+    "capabilities" : {
+      "hasAgents" : false,
+      "hasEmbeddings" : false,
+      "hasFolders" : false,
+      "hasLocalModels" : false,
+      "hasSources" : false
+    },
+    "settings" : {
+      "rate" : 1.5,
+      "speedMode" : "fast"
+    },
+    "skillFiles" : {
+      "_layers/code.md" : "Code layer.\n",
+      "explain/SKILL.md" : "# Explain\n"
+    },
+    "skillPacks" : [
+      "explain",
+      "read"
+    ],
+    "userID" : "user-1"
+  },
+  "type" : "start",
+  "v" : 1
+}

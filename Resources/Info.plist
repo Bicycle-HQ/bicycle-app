@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>Bicycle</string>
+	<key>CFBundleExecutable</key>
+	<string>CanvasMac</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>app.usebicycle.mac</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Bicycle</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.4.49</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>app.usebicycle.mac.auth</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>canvas</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>52</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>15.0</string>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>An agent Bicycle runs for you, or one of your connected apps, wants to read your Apple Music and media library. Bicycle itself does not need this; you can choose Don't Allow.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Bicycle uses the camera only while eye scrolling is on, to see where you are looking so it can scroll and pan the board. Frames are processed on this Mac and never leave it.</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>An agent Bicycle runs for you, or one of your connected apps, wants to read files in your Desktop folder. Bicycle itself does not need this; you can choose Don't Allow.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>An agent Bicycle runs for you, or one of your connected apps, wants to read files in your Documents folder. Bicycle itself does not need this; you can choose Don't Allow.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>An agent Bicycle runs for you, or one of your connected apps, wants to read files in your Downloads folder. Bicycle itself does not need this; you can choose Don't Allow.</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>Bicycle. Third-party attributions are listed in the app's Acknowledgements window.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Bicycle uses the microphone for spoken conversations and to include your voice in recorded demos.</string>
+	<key>NSNetworkVolumesUsageDescription</key>
+	<string>An agent Bicycle runs for you, or one of your connected apps, wants to read files on a network drive. Bicycle itself does not need this; you can choose Don't Allow.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>An agent Bicycle runs for you, or one of your connected apps, wants to read your Photos library. Bicycle itself does not need this; you can choose Don't Allow.</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>An agent Bicycle runs for you, or one of your connected apps, wants to read files on a removable drive. Bicycle itself does not need this; you can choose Don't Allow.</string>
+	<key>PostHogHost</key>
+	<string>https://us.i.posthog.com</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>https://updates.usebicycle.app/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>WB0vjAy7/0DlLWrXbrvZZww43WLigJVbAl8j5eJm6Eo=</string>
+</dict>
+</plist>

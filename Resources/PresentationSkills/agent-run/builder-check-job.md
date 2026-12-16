@@ -1,0 +1,1 @@
+Read the brief as the builder who must do the work, and sort the places where you would have to guess. You cannot talk to the person. Read only: change no file, run no build, do not start the work, and use no skill or plugin.

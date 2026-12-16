@@ -1,0 +1,1234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bicycle://presentation-skills/architecture/contract.json",
+  "title": "Architecture plan",
+  "description": "The plan that explains how one codebase is built. It opens on one user action and the main constraint that shaped the code in it, then gives a layered map of its modules, one real request walked hop by hop and back to the action, the layers in detail, the risky places and where to start reading. Code is the ground truth and docs are claims. Write all text in ASD-STE100 Simplified Technical English: one idea in each sentence, 20 words or fewer in a sentence, active voice, simple tenses, one term for each thing.",
+  "type": "object",
+  "properties": {
+    "depth": {
+      "type": "string",
+      "description": "`quick` for 'what is the architecture?': spoken_gist, scene, tension (when there is one), eli5, graph_tier, system_map, inventory, start_here and sources. `full` for 'walk me through' or 'how does X flow': every field, and walk, sequence and drill_down are required.",
+      "enum": [
+        "quick",
+        "full"
+      ]
+    },
+    "spoken_gist": {
+      "type": "string",
+      "description": "What the voice says first, at most four plain sentences. The scene and the tension in one sentence when you can: one action a user of this software does, and the main constraint that action puts on the code. Then the idea and the layers in one sentence, so the layers read as the answer to the constraint. Then that a background agent maps it deeper. With no clear constraint, leave the tension out and name the common pattern the layout follows. For example, for a forum web app: \"You post a reply and it shows at once, but sending every email in that request would make posting slow. So the web layer saves the post and background jobs send the mail.\" No code names, no folder names and no lists.",
+      "minLength": 1
+    },
+    "eli5": {
+      "type": "string",
+      "description": "The idea, in one or two plain sentences, for a developer who does not know this repository: how the code is split to meet the main constraint of the scene. No code names. For example, for a key-value server: \"One thread runs every command in turn from an event loop, so no command needs a lock.\"",
+      "minLength": 1
+    },
+    "scene": {
+      "type": "string",
+      "description": "One action a user of this software does, in that user's words. For an app, a click or a screen; for a server, a request a client sends; for a library or an engine, the call a developer makes (\"you call generate with a prompt\"). It is the action the walk follows.",
+      "minLength": 1
+    },
+    "tension": {
+      "type": "object",
+      "description": "The one constraint that most shaped the map, in that action: what would be too slow, what would break, or where the obvious guess is wrong. Pick one; the others go to the layers, cross_cutting and hotspots. Leave the field out when the evidence shows no main constraint. Never invent one.",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "The constraint, in one sentence, in the user's terms. For example: \"Many prompts share one GPU, and running them one at a time leaves it idle.\" When it is inferred only from the shape of the code, hedge it: \"The code looks built to ...\".",
+          "minLength": 1
+        },
+        "form": {
+          "type": "string",
+          "description": "`slow`: the simplest design cannot keep up. `breaks`: the simplest design fails or freezes. `wrong_guess`: the person would look in the wrong place.",
+          "enum": [
+            "slow",
+            "breaks",
+            "wrong_guess"
+          ]
+        },
+        "evidence": {
+          "type": "string",
+          "description": "Where the constraint is stated: a README line, an ADR, a code comment or a commit message, as path:line or the doc and its place. Or \"inferred from the code shape\", and then the constraint also goes in not_verified.",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "text",
+        "form",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "back_to_scene": {
+      "type": "string",
+      "description": "Back to the scene: one sentence, said after the walk, that says how the parts explain the action the answer opened with. At the quick depth, one clause that puts the action at the top layer of the map. For example: \"So the reply you saw came from the save; the email you got came from the job.\"",
+      "minLength": 1
+    },
+    "graph_tier": {
+      "type": "string",
+      "description": "How the map was built. `entire`: the code graph. `manifest`: build manifests. `imports`: a scan of imports. `tree`: the directory tree only.",
+      "enum": [
+        "entire",
+        "manifest",
+        "imports",
+        "tree"
+      ]
+    },
+    "system_map": {
+      "type": "object",
+      "description": "The layered map. Bicycle draws it on the sketch.",
+      "properties": {
+        "layers": {
+          "type": "array",
+          "description": "Top to bottom, from the person's side down to the base. A layer may depend only on layers below it.",
+          "minItems": 2,
+          "maxItems": 7,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "purpose": {
+                "type": "string",
+                "description": "What this layer does, in one sentence. Where it is true, say how the layer serves the main constraint.",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "purpose"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "nodes": {
+          "type": "array",
+          "description": "12 nodes or fewer. Fold small modules into one node.",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "layer": {
+                "type": "string",
+                "description": "The id of a layer.",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "description": "The folder or file of this node."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "module",
+                  "entry",
+                  "external",
+                  "store"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "layer",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "calls",
+                  "imports",
+                  "data",
+                  "event"
+                ]
+              },
+              "upward": {
+                "type": "boolean",
+                "description": "True when the edge goes from a lower layer to a higher one. Each upward edge needs a hotspot of kind coupling."
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "layers",
+        "nodes",
+        "edges"
+      ],
+      "additionalProperties": false
+    },
+    "walk": {
+      "type": "object",
+      "description": "Full depth. One request, hop by hop. Bicycle plays it and lights the matching boxes on the sketch.",
+      "properties": {
+        "action": {
+          "type": "string",
+          "description": "The scene's action, in one sentence: the one real user action that the walk follows. Prefer the action that shows the main constraint; among those, the one that crosses the most layers.",
+          "minLength": 1
+        },
+        "frames": {
+          "type": "array",
+          "description": "One frame for each hop, in order.",
+          "minItems": 3,
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "properties": {
+              "lights": {
+                "type": "string",
+                "description": "The id of one node, or an edge as \"from>to\".",
+                "minLength": 1
+              },
+              "caption": {
+                "type": "string",
+                "description": "What happens at this hop, in the second person (\"you\"), from the chair of the person who uses the software, in one or two sentences. No type, file or function names. The hop where the main constraint is met is the key moment: its caption says what happens there and why it matters to the user.",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "description": "Where the code does this hop, as file:line."
+              }
+            },
+            "required": [
+              "lights",
+              "caption"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "action",
+        "frames"
+      ],
+      "additionalProperties": false
+    },
+    "sequence": {
+      "type": "object",
+      "description": "Full depth. The same action as messages over time.",
+      "properties": {
+        "participants": {
+          "type": "array",
+          "description": "Node ids, in the order they first act.",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "messages": {
+          "type": "array",
+          "description": "The same action as messages over time.",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "async": {
+                "type": "boolean",
+                "description": "True when the sender does not wait for the answer."
+              },
+              "path": {
+                "type": "string",
+                "description": "Where the code sends this message, as file:line."
+              },
+              "duration": {
+                "type": "string",
+                "description": "How long the receiving part then works or waits, with its unit, for example \"40 ms\". Write it only when a trace, a benchmark or a log of the repository states it. Never estimate it."
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "label",
+              "async"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "participants",
+        "messages"
+      ],
+      "additionalProperties": false
+    },
+    "drill_down": {
+      "type": "array",
+      "description": "Full depth. The top three layers in detail.",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "properties": {
+          "layer": {
+            "type": "string",
+            "description": "The id of a layer.",
+            "minLength": 1
+          },
+          "modules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "purpose": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "key_types": {
+                  "type": "array",
+                  "description": "The main types of this module.",
+                  "maxItems": 5,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "entry_file": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "name",
+                "purpose",
+                "key_types",
+                "entry_file"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "layer",
+          "modules"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "inventory": {
+      "type": "array",
+      "description": "Every module, one row each.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "module": {
+            "type": "string",
+            "minLength": 1
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1
+          },
+          "entry_point": {
+            "type": "string"
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tests": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "module",
+          "purpose",
+          "depends_on"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "cross_cutting": {
+      "type": "array",
+      "description": "What runs across the layers.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "concern": {
+            "type": "string",
+            "description": "For example concurrency, persistence, IPC, an external service or configuration.",
+            "minLength": 1
+          },
+          "how": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "type": "string",
+            "description": "path:line or a short quote.",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "concern",
+          "how",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "schema": {
+      "type": "object",
+      "description": "The main tables of the repository's database, for the schema diagram. Write it only when the repository has a database or a schema file. About eight tables at most: the ones the question needs.",
+      "properties": {
+        "tables": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The table or entity name, as the schema spells it."
+              },
+              "keys": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The primary key, the foreign keys, and at most two more important columns, for example \"id · customer_id · status\"."
+              },
+              "evidence": {
+                "type": "string",
+                "description": "The schema file or migration, as path:line."
+              }
+            },
+            "required": [
+              "name",
+              "keys"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The name of the table on the one side."
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The name of the table on the many side."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The cardinality and the key, for example \"1–many via customer_id\"."
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "tables",
+        "relations"
+      ],
+      "additionalProperties": false
+    },
+    "branches": {
+      "type": "object",
+      "description": "Optional, full depth. Write it only when the scene's action branches on a check inside one part, and the branch is where the main constraint is met: a cache hit or miss, a retry after a failure, a check that sends the request one way or the other. The island draws it as a flowchart in #walk.",
+      "properties": {
+        "part": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of the system_map node that holds the check."
+        },
+        "path": {
+          "type": "string",
+          "description": "Where the code makes the check, as file:line."
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "For a decision, its question, for example \"In the cache?\"."
+              },
+              "shape": {
+                "type": "string",
+                "enum": [
+                  "start",
+                  "end",
+                  "decision",
+                  "store",
+                  "box"
+                ],
+                "description": "`start` for the first step, `end` for each last step, `decision` for a check, `store` for a place that a step reads or writes, `box` for an action."
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "shape"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "description": "For an edge out of a decision, the answer that takes it: \"yes\", \"no\" or the value that picks it. Else what moves, or \"\"."
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "frames": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 8,
+          "description": "The scene's own case, from the start to an end. At a decision, the frame lights the branch that the case takes, and the caption says why.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "lights": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The id of one node of `branches.nodes`, or an edge as \"from>to\"."
+              },
+              "caption": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What happens at this step, in the second person (\"you\"), from the chair of the person who uses the software. No type, file or function names."
+              }
+            },
+            "required": [
+              "lights",
+              "caption"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "part",
+        "nodes",
+        "edges",
+        "frames"
+      ],
+      "additionalProperties": false
+    },
+    "trust": {
+      "type": "object",
+      "description": "Optional. Write it when the question is about security, or when the code passes input from outside to a dangerous call. The island draws the zones as groups on the #walk figure, and walks each path in #hotspots.",
+      "properties": {
+        "zones": {
+          "type": "array",
+          "description": "Each group of system_map nodes: the parts that one party controls (`trust`), or the edge of this system (`boundary`).",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The party or the system, for example \"user's browser\" or \"server\"."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "trust",
+                  "boundary"
+                ]
+              },
+              "nodes": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "The system_map node ids in the group."
+              }
+            },
+            "required": [
+              "label",
+              "kind",
+              "nodes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "paths": {
+          "type": "array",
+          "description": "Each path that the code shows from untrusted input to a dangerous call.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The input, in a few words, for example \"the search text\"."
+              },
+              "sink": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The dangerous call: a database query, a shell command, a file path, a template or a deserializer."
+              },
+              "frames": {
+                "type": "array",
+                "minItems": 2,
+                "description": "One frame for each hop, from where the input enters to the dangerous call.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "lights": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The id of one node, or an edge as \"from>to\"."
+                    },
+                    "caption": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "What happens to the input at this hop, in one sentence."
+                    },
+                    "check": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The check that runs at this hop, or \"none\". Say \"not checked\" when you could not read it."
+                    },
+                    "path": {
+                      "type": "string",
+                      "description": "Where the code does this hop, as file:line."
+                    }
+                  },
+                  "required": [
+                    "lights",
+                    "caption",
+                    "check"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "input",
+              "sink",
+              "frames"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "zones",
+        "paths"
+      ],
+      "additionalProperties": false
+    },
+    "trace": {
+      "type": "object",
+      "description": "Optional, full depth. Write it only when the repository holds measured times for the scene's action: a trace file, a benchmark result or a log. The island draws it as a Timeline in #timeline.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "What the timeline shows, in a few words."
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The unit of the shared clock, for example \"ms\", \"s\" or \"min after 09:00\"."
+        },
+        "lanes": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The parts that work, top to bottom: a service, a thread, a worker or a person.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "spans": {
+          "type": "array",
+          "description": "Each piece of work: its lane, its label, and its start and its end on the shared clock.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "lane": {
+                "type": "string",
+                "minLength": 1,
+                "description": "One name of `lanes`."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "start": {
+                "type": ["number", "string"],
+                "description": "A number on the shared clock, or a clock time as the source writes it (\"15:56:37\", an ISO date-time)."
+              },
+              "end": {
+                "type": ["number", "string"],
+                "description": "A number on the shared clock, or a clock time as the source writes it (\"15:56:37\", an ISO date-time). Leave it out for a run that is still running."
+              }
+            },
+            "required": [
+              "lane",
+              "label",
+              "start"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "events": {
+          "type": "array",
+          "description": "Each moment with no length: a deploy, a config change, an alert, a call, a wait or an error.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "lane": {
+                "type": "string",
+                "description": "One name of `lanes`, or \"\" for an event of the whole system."
+              },
+              "at": {
+                "type": ["number", "string"],
+                "description": "A number on the shared clock, or a clock time as the source writes it."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "deploy",
+                  "config",
+                  "alert",
+                  "call",
+                  "wait",
+                  "error",
+                  "neutral"
+                ]
+              }
+            },
+            "required": [
+              "lane",
+              "at",
+              "label",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where the times come from, as a path or path:line. Times come only from it. Copy each number exactly. Never invent a number, never fill a gap between two points, and never write an illustrative curve."
+        }
+      },
+      "required": [
+        "unit",
+        "lanes",
+        "spans",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "hotspots": {
+      "type": "array",
+      "description": "The risky places, the worst first.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "churn",
+              "size",
+              "flaky",
+              "coupling"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "info"
+            ]
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "type": "string",
+            "description": "The source of the number or the edge.",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "target",
+          "kind",
+          "severity",
+          "why",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "doc_drift": {
+      "type": "array",
+      "description": "Where a doc and the code disagree.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "doc": {
+            "type": "string",
+            "description": "The doc and its place.",
+            "minLength": 1
+          },
+          "claim": {
+            "type": "string",
+            "description": "What the doc says.",
+            "minLength": 1
+          },
+          "reality": {
+            "type": "string",
+            "description": "What the code does.",
+            "minLength": 1
+          },
+          "evidence": {
+            "type": "string",
+            "description": "path:line.",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "doc",
+          "claim",
+          "reality",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "start_here": {
+      "type": "array",
+      "description": "Four to seven paths in reading order.",
+      "minItems": 4,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why to read it, in one sentence.",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "path",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "sources": {
+      "type": "array",
+      "description": "Every source that the plan used.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "says": {
+            "type": "string",
+            "description": "What this source says that the plan uses.",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name",
+          "says"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "not_verified": {
+      "type": "array",
+      "description": "Each fact that you could not check, and each edge that is an import and not a call.",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "depth",
+    "spoken_gist",
+    "eli5",
+    "graph_tier",
+    "system_map",
+    "inventory",
+    "start_here",
+    "sources"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "depth": {
+            "const": "full"
+          }
+        },
+        "required": [
+          "depth"
+        ]
+      },
+      "then": {
+        "required": [
+          "walk",
+          "sequence",
+          "drill_down"
+        ]
+      }
+    }
+  ],
+  "x-bicycle": {
+    "description": "How Bicycle presents this plan. Bicycle reads this block. No model gets it.",
+    "walk": "walk",
+    "layers": ["code"],
+    "sections": {
+      "map": "The map of the layers (on the sketch)",
+      "walk": "One request, hop by hop",
+      "timeline": "The same request over time",
+      "layers": "Each layer in detail",
+      "inventory": "Every module",
+      "cross-cutting": "What runs across the layers",
+      "hotspots": "Risky places",
+      "doc-drift": "Where the docs and the code disagree",
+      "start-here": "Where to start reading"
+    },
+    "fields": {
+      "scene": "map",
+      "tension": "map",
+      "eli5": "map",
+      "back_to_scene": "walk",
+      "system_map": "map",
+      "walk": "walk",
+      "sequence": "timeline",
+      "drill_down": "layers",
+      "inventory": "inventory",
+      "cross_cutting": "cross-cutting",
+      "hotspots": "hotspots",
+      "doc_drift": "doc-drift",
+      "start_here": "start-here",
+      "schema": "cross-cutting",
+      "branches": "walk",
+      "trace": "timeline",
+      "trust": "hotspots"
+    },
+    "quick_sources": [
+      "graph",
+      "docs",
+      "git",
+      "kb"
+    ],
+    "deep_target": "same-island",
+    "first_pass": [
+      "map",
+      "inventory",
+      "start-here"
+    ],
+    "sketch": {
+      "field": "system_map",
+      "section": "map"
+    },
+    "visuals": [
+      {
+        "role": "system-map",
+        "surface": "sketch",
+        "field": "system_map",
+        "required": true
+      },
+      {
+        "role": "walk",
+        "surface": "island",
+        "component": "Loop",
+        "field": "walk",
+        "section": "walk",
+        "required": "full",
+        "lights": "sketch"
+      },
+      {
+        "role": "timeline",
+        "surface": "island",
+        "component": "Sequence",
+        "field": "sequence",
+        "section": "timeline",
+        "required": "full",
+        "lights": "sketch"
+      },
+      {
+        "role": "drill-down",
+        "surface": "island",
+        "component": "Variants",
+        "field": "drill_down",
+        "section": "layers",
+        "required": "full"
+      },
+      {
+        "role": "inventory",
+        "surface": "island",
+        "component": "Flow",
+        "field": "inventory",
+        "section": "inventory",
+        "required": true
+      },
+      {
+        "role": "hotspots",
+        "surface": "island",
+        "component": "TaggedItem",
+        "field": "hotspots",
+        "section": "hotspots",
+        "required": false
+      },
+      {
+        "role": "doc-drift",
+        "surface": "island",
+        "component": "Callout",
+        "field": "doc_drift",
+        "section": "doc-drift",
+        "required": false
+      },
+      {
+        "role": "start-here",
+        "surface": "island",
+        "component": "ListBlock",
+        "field": "start_here",
+        "section": "start-here",
+        "required": true
+      }
+    ],
+    "milestones": {
+      "system_map": "The map of the layers is on the sketch. Name the layers top to bottom in one line.",
+      "walk": "The walk of one request is ready. Offer to walk it.",
+      "hotspots": "The risky places are found. Say the riskiest one and why, in one line.",
+      "doc_drift": "The docs disagree with the code somewhere. Say the biggest gap in one line."
+    },
+    "offers": [
+      {
+        "id": "walk",
+        "says": "Walk one request through the layers, step by step.",
+        "action": "walk",
+        "needs": "walk"
+      },
+      {
+        "id": "layer",
+        "says": "Open one layer and see its modules and key types.",
+        "action": "section",
+        "section": "layers",
+        "needs": "drill_down"
+      },
+      {
+        "id": "start",
+        "says": "Open the first file to read.",
+        "action": "ask"
+      },
+      {
+        "id": "review",
+        "says": "Review the latest change in this repo.",
+        "action": "hand-off",
+        "skill": "code-change"
+      }
+    ],
+    "walk_options": [
+      "resume_after_answer",
+      "offer_after_walk"
+    ],
+    "prompts": {
+      "voice": "voice.md",
+      "island": "island.md",
+      "island_without_plan": "island-without-plan.md"
+    },
+    "voice": {
+      "description": "Which plan fields the voice gets, and with which label.",
+      "spoken_gist": "spoken_gist",
+      "spoken_gist_label": "Spoken gist (say this first, in your own words: the action and its main constraint, then the idea with the layers)",
+      "gist": [
+        {
+          "label": "Depth",
+          "field": "depth"
+        },
+        {
+          "label": "The scene (one user action)",
+          "field": "scene"
+        },
+        {
+          "label": "The main constraint",
+          "field": "tension.text"
+        },
+        {
+          "label": "Where the constraint is stated",
+          "field": "tension.evidence"
+        },
+        {
+          "label": "The idea, in plain words",
+          "field": "eli5"
+        },
+        {
+          "label": "Back to the scene (say it after the walk)",
+          "field": "back_to_scene"
+        },
+        {
+          "label": "Map confidence",
+          "field": "graph_tier"
+        }
+      ],
+      "lists": [
+        {
+          "label": "Layers, top to bottom",
+          "field": "system_map.layers",
+          "name": "name",
+          "detail": "purpose",
+          "limit": 7
+        },
+        {
+          "label": "Main tables of the schema diagram (say how they relate, in plain words)",
+          "field": "schema.tables",
+          "name": "name",
+          "detail": "keys",
+          "limit": 8
+        },
+        {
+          "label": "Riskiest places",
+          "field": "hotspots",
+          "name": "target",
+          "detail": "why",
+          "limit": 3
+        },
+        {
+          "label": "Where docs disagree",
+          "field": "doc_drift",
+          "name": "doc",
+          "detail": "reality",
+          "limit": 2
+        }
+      ],
+      "walk": {
+        "frames": "walk.frames",
+        "caption": "caption",
+        "label": "Walk of one request, one line per frame of the #walk loop"
+      },
+      "ways_deeper_label": "Ways deeper to offer after the walk (name each one concretely)",
+      "unchecked": "not_verified"
+    },
+    "run": {
+      "description": "The deep run maps the code deeper and fills the same island, one field at a time. The run speaks only its milestones and its done line.",
+      "title": "Mapping {subject}",
+      "phases": [
+        "Reading the code graph",
+        "Tracing one request",
+        "Checking the docs"
+      ],
+      "done": "agent_stops",
+      "speaks": "announcement"
+    },
+    "gist_sentences": 4
+  }
+}

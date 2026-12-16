@@ -1,0 +1,422 @@
+/* Page chrome fills the frame; the ground is the host's glass card (VOI-284 below). */
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/*
+ * VOI-284: no ground of its own. The WKWebView draws no background and the
+ * island's glass card shows through, so the page is transparent in both
+ * themes. The drawing canvas is made transparent in main.jsx
+ * (`viewBackgroundColor`). No color-scheme: one that differs from the host
+ * frame's makes the browser paint an opaque backdrop behind the page.
+ */
+html {
+  background: transparent;
+}
+
+body,
+#root {
+  background: transparent;
+}
+
+.excalidraw-island-root {
+  width: 100vw;
+  height: 100vh;
+}
+
+/*
+ * Hide the freedraw tool.
+ *
+ * UIOptions only exposes a documented switch for the image tool
+ * (`UIOptions.tools.image`, see node_modules/@excalidraw/excalidraw
+ * /dist/types/excalidraw/types.d.ts, `UIOptions.tools: { image: boolean }`)
+ * -- there is no equivalent entry for freedraw. The toolbar button for each
+ * tool renders with `data-testid="toolbar-${value}"`, confirmed by reading
+ * node_modules/@excalidraw/excalidraw/dist/dev/index.js (search for the
+ * literal `` `toolbar-${value}` `` template next to the toolbar's shape
+ * list), so `toolbar-freedraw` is that stable, documented-by-source
+ * selector. Verified against @excalidraw/excalidraw@0.18.1.
+ */
+.excalidraw [data-testid="toolbar-freedraw"] {
+  display: none !important;
+}
+
+/*
+ * VOI-?? shape toolbar missing at island sizes.
+ *
+ * Root cause (verified in a browser against the built bundle, both via
+ * file:// and by reading @excalidraw/excalidraw@0.18.1 source):
+ *
+ * 1. Excalidraw's own responsive breakpoint
+ *    (node_modules/@excalidraw/excalidraw/dist/dev/chunk-4FTI6OG3.js:315-317,
+ *    `MQ_MAX_WIDTH_PORTRAIT = 730`, `MQ_MAX_WIDTH_LANDSCAPE = 1000`,
+ *    `MQ_MAX_HEIGHT_LANDSCAPE = 500`) is measured against the *editor*
+ *    container's own `getBoundingClientRect()`
+ *    (dist/dev/index.js:25301-25338, `isMobileBreakpoint`/
+ *    `refreshEditorBreakpoints`, re-run on every ResizeObserver tick, not
+ *    just at mount -- this is NOT a one-shot mount-time race). Any island
+ *    narrower than 730px -- i.e. every size we ship, including the
+ *    "typical" 720x480 -- is genuinely, correctly computed as "mobile" by
+ *    Excalidraw's own logic. There is no documented prop or UIOptions
+ *    entry to force desktop mode (checked dist/types/excalidraw/types.d.ts:
+ *    `UIOptions` only exposes `dockedSidebarBreakpoint`, `canvasActions`,
+ *    `tools.image`; `device` is package-internal state, not a prop --
+ *    dist/dev/index.js:23345/24715 -- and isn't exposed on the
+ *    `excalidrawAPI` imperative ref either, dist/dev/index.js:29421-29458).
+ *    The "mobile" render branch (dist/dev/index.js:21427-21456) is a
+ *    genuinely different component tree (`<MobileMenu>`, components/
+ *    MobileMenu.tsx bundled at dist/dev/index.js:15452-15594) -- the
+ *    desktop toolbar's DOM nodes simply don't exist when this branch is
+ *    live, so no CSS can "unhide" them; only the mobile tree can be styled.
+ *
+ * 2. `<MobileMenu>` DOES already render a complete shape toolbar
+ *    (renderToolbar(), dist/dev/index.js:15475-15534) with every tool this
+ *    island exposes -- the bug is not a missing toolbar, it's an
+ *    *invisible* one: at our shipped minimum content size (~240x160) the
+ *    toolbar row's intrinsic width (~294px, 9 icons + divider + the "more
+ *    shapes" dropdown trigger, each sized off `--default-button-size:
+ *    2rem` and `--editor-container-padding: 1rem` on both sides,
+ *    dist/dev/index.css:293/2519/5352) overflows the visible viewport and
+ *    is clipped by our own `overflow: hidden` on html/body above -- this
+ *    is exactly the symptom reported: the hamburger (`.App-bottom-bar`,
+ *    dist/dev/index.css:5791-5806, positioned independently of toolbar
+ *    width) and the right-side utility icons
+ *    (`.mobile-misc-tools-container`, dist/dev/index.css:6124-6136) stay
+ *    on screen because their layout doesn't depend on the toolbar's width,
+ *    while the shape-tool row past the visible edge does not.
+ *
+ * Fix: shrink the mobile toolbar's icon size and outer padding, scoped to
+ * a media query so it only applies near our documented minimum island
+ * content size (~240x160) and leaves the toolbar untouched (native size)
+ * at the typical ~720x480 size and above, where it already renders
+ * correctly. This is the CSS-only, last-resort option from the shape
+ * toolbar ticket: it can't literally force Excalidraw's separate "desktop"
+ * component tree (nothing here can, per above), but it makes the *mobile*
+ * tree -- which is what will always render at these sizes -- fully
+ * visible and usable, satisfying the actual requirement (every shape tool
+ * clickable). Fragility: these are undocumented internal class names/CSS
+ * custom properties (`--default-button-size`, `--default-icon-size`,
+ * `--editor-container-padding`, `.App-toolbar--mobile`,
+ * `.mobile-misc-tools-container`) that could rename on an Excalidraw
+ * upgrade; re-verify this block (and the freedraw rule above) against a
+ * browser repro whenever @excalidraw/excalidraw is bumped.
+ */
+@media (max-width: 400px), (max-height: 260px) {
+  .excalidraw {
+    --editor-container-padding: 0.2rem;
+    --default-button-size: 1.2rem;
+    --default-icon-size: 0.65rem;
+  }
+  .excalidraw .mobile-misc-tools-container .ToolIcon__icon {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+  .excalidraw .App-toolbar--mobile .Stack_horizontal {
+    gap: 0;
+  }
+  .excalidraw .App-toolbar--mobile {
+    padding: 1px;
+  }
+}
+
+/*
+ * "Show this part" (VOI-229, whiteboard highlight): a glow drawn above the
+ * canvas around each shown element (src/highlight.js). It is an HTML overlay,
+ * not a change to the element, so nothing on the board is selected,
+ * recoloured or journaled. The layer passes every pointer event through to
+ * the canvas. Each glow fades in, holds and fades out; the durations match
+ * GLOW_MS in highlight.js, which removes the box when the fade ends.
+ */
+.wb-show-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  /*
+   * `.excalidraw` is `position: relative` with no z-index, so its layers
+   * stack with this one: canvas 1, interactive canvas 2, in-place text
+   * editor (`--zIndex-wysiwyg`) 3, toolbars 4. At 2, and later in the DOM
+   * than the interactive canvas, the glow sits above the drawing and below
+   * the text editor and every toolbar.
+   */
+  z-index: 2;
+  overflow: hidden;
+}
+
+.wb-show-glow {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 176, 32, 0.95);
+  background: rgba(255, 196, 64, 0.12);
+  box-shadow: 0 0 0 4px rgba(255, 176, 32, 0.25), 0 0 22px 6px rgba(255, 176, 32, 0.45);
+  opacity: 0;
+}
+
+/*
+ * Item 15 (owner, 2026-11-30): an arrow or a line glows as a stroke along its
+ * points, not as a box. The glow box keeps its fade, its label chip and its
+ * place, but draws nothing itself; the SVG inside it (main.jsx `drawStroke`)
+ * draws the stroke. The SVG can go past the box (the arrow's label, the
+ * stroke's width), so it does not clip. The stroke is translucent, so the
+ * arrow's own colour shows through it. The arrow's bound label is cut out of
+ * the stroke and gets a light underlay box.
+ */
+.wb-show-glow[data-shape="stroke"] {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.wb-show-stroke {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.wb-show-stroke-line {
+  fill: none;
+  stroke: rgba(255, 176, 32, 0.6);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px rgba(255, 176, 32, 0.55));
+}
+
+.wb-show-stroke-label {
+  fill: rgba(255, 196, 64, 0.12);
+  stroke: rgba(255, 176, 32, 0.7);
+  stroke-width: 1;
+}
+
+.wb-show-layer[data-theme="dark"] .wb-show-stroke-label {
+  fill: rgba(255, 200, 90, 0.14);
+}
+
+.wb-show-glow[data-still] .wb-show-stroke-line {
+  filter: none;
+}
+
+/*
+ * C4: the voice's one short label for the part it points at, as a chip
+ * sitting on the glow's top-left edge. A child of the glow, so it fades and
+ * goes with it. Same amber as the glow, with text that reads in both themes.
+ */
+.wb-show-label {
+  position: absolute;
+  left: -2px;
+  bottom: calc(100% + 4px);
+  max-width: 320px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 176, 32, 0.95);
+  background: #fff6e0;
+  color: #3a2a00;
+  font: 600 12px/17px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wb-show-label-below {
+  bottom: auto;
+  top: calc(100% + 4px);
+}
+
+.wb-show-layer[data-theme="dark"] .wb-show-label {
+  background: #3a2c08;
+  color: #ffe9b8;
+}
+
+/*
+ * J-B2: marks drawn over the canvas by role (src/role-styles.js), under the
+ * glow. A cross on the ghost of a contrast, a pill behind a readout, a hairline
+ * frame round the legend. Pointer events pass through, like the glow layer.
+ */
+.wb-decor-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.wb-decor {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.wb-decor-contrast-x {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff1f0;
+  border: 1.5px solid #c92a2a;
+  color: #c92a2a;
+  font: 700 13px/1 system-ui, sans-serif;
+}
+
+.wb-decor-readout {
+  border-radius: 999px;
+  border: 1px solid rgba(25, 113, 194, 0.7);
+  background: rgba(25, 113, 194, 0.1);
+}
+
+.wb-decor-legend {
+  border-radius: 8px;
+  border: 1px solid rgba(134, 142, 150, 0.55);
+}
+
+.wb-decor-layer[data-theme="dark"] .wb-decor-contrast-x {
+  background: #3b1a1a;
+  border-color: #ff8787;
+  color: #ff8787;
+}
+
+.wb-decor-layer[data-theme="dark"] .wb-decor-readout {
+  border-color: rgba(116, 192, 252, 0.7);
+  background: rgba(116, 192, 252, 0.14);
+}
+
+.wb-decor-layer[data-theme="dark"] .wb-decor-legend {
+  border-color: rgba(173, 181, 189, 0.5);
+}
+
+/*
+ * J3: the current line of a code block. A full-width soft band over the row,
+ * with a bar on its left edge, instead of the glow box: no outline, no spread,
+ * square corners. The fill is translucent so the line's text stays readable
+ * under it; the dark values are lighter amber at lower strength so light text
+ * on the dark canvas keeps its contrast.
+ */
+.wb-show-glow[data-role="code-line"] {
+  border: 0;
+  border-left: 4px solid rgba(255, 176, 32, 0.95);
+  border-radius: 2px;
+  background: rgba(255, 196, 64, 0.26);
+  box-shadow: none;
+}
+
+.wb-show-layer[data-theme="dark"] .wb-show-glow[data-role="code-line"] {
+  border-left-color: rgba(255, 200, 90, 0.95);
+  background: rgba(255, 200, 90, 0.2);
+}
+
+.wb-show-glow[data-emphasis="highlight"] {
+  animation: wb-show-fade 1.6s ease-in-out forwards;
+}
+
+.wb-show-glow[data-emphasis="pulse"] {
+  animation: wb-show-fade 0.7s ease-in-out forwards;
+}
+
+/*
+ * Fade in over the first 12.5 %, hold to 65 %, fade out: FADE_IN_SHARE and
+ * HOLD_UNTIL_SHARE in web/shared/show-timing.js, the same shape as the openui
+ * island's `cm-show-fade`.
+ */
+@keyframes wb-show-fade {
+  0% {
+    opacity: 0;
+  }
+  12.5%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/*
+ * A kept glow (a `keep` show, whiteboard cues) only fades in, over the same
+ * fade in as above, and holds at full strength until `clearShow()`; then it
+ * fades out over the same fade out (fadeInMs / fadeOutMs in
+ * web/shared/show-timing.js). main.jsx sets `data-kept` and `data-phase`.
+ */
+.wb-show-glow[data-kept][data-emphasis="highlight"] {
+  animation: wb-show-in 0.2s ease-in-out forwards;
+}
+
+.wb-show-glow[data-kept][data-emphasis="pulse"] {
+  animation: wb-show-in 0.0875s ease-in-out forwards;
+}
+
+.wb-show-glow[data-phase="out"][data-emphasis="highlight"] {
+  animation: wb-show-out 0.56s ease-in-out forwards;
+}
+
+.wb-show-glow[data-phase="out"][data-emphasis="pulse"] {
+  animation: wb-show-out 0.245s ease-in-out forwards;
+}
+
+@keyframes wb-show-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes wb-show-out {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/*
+ * Reduced motion: a still outline with no glow spread, shown at full
+ * strength and removed by highlight.js when the time is up. `data-still` is
+ * set from the same media query in JS; the media rule covers a glow drawn
+ * before that was read.
+ */
+.wb-show-glow[data-still] {
+  animation: none;
+  opacity: 1;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-show-glow[data-emphasis] {
+    animation: none;
+    opacity: 1;
+    box-shadow: none;
+  }
+
+  .wb-show-glow[data-emphasis][data-kept],
+  .wb-show-glow[data-emphasis][data-phase] {
+    animation: none;
+    opacity: 1;
+    box-shadow: none;
+  }
+
+  .wb-show-stroke-line {
+    filter: none;
+  }
+}
+
+/*
+ * View-only whiteboard (phone web host, `setViewOnly(true)` → Excalidraw's
+ * `viewModeEnabled`). Excalidraw already drops the drawing tools in view mode;
+ * its phone footer still carries the main menu (hamburger), which is hidden
+ * here too. Pan and zoom stay. The Mac never enables view mode.
+ */
+.excalidraw.excalidraw--view-mode .App-bottom-bar,
+.excalidraw.excalidraw--view-mode .App-menu_top {
+  display: none !important;
+}

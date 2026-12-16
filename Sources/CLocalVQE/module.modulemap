@@ -1,0 +1,21 @@
+// The LocalVQE C API (third_party/LocalVQE, Apache 2.0), exposed to Swift as
+// the module `CLocalVQE`.
+//
+// A system-library target rather than a binaryTarget: LocalVQE ships no
+// xcframework, and the library is built from the pinned submodule by
+// `scripts/build-localvqe.sh` into
+// `third_party/LocalVQE/ggml/build/liblocalvqe.dylib` — a single
+// self-contained arm64 dylib whose only external dependencies are
+// libSystem, libc++ and Accelerate (ggml is linked in statically; the CPU
+// backend is statically registered, so there are no sibling
+// `libggml-cpu-*` variants to keep beside it, unlike the x86 build).
+//
+// The header is COPIED here rather than pointed at inside the submodule so
+// that a checkout without submodules still parses the manifest and compiles
+// every target that does not link the library. `scripts/build-localvqe.sh`
+// re-copies it and fails loudly if it has drifted.
+module CLocalVQE {
+    header "include/localvqe_api.h"
+    link "localvqe"
+    export *
+}

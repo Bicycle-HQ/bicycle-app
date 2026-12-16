@@ -1,0 +1,33 @@
+{
+  "body" : {
+    "boardID" : "6B1F4E2A-0C3D-4E5F-8A9B-1C2D3E4F5A6B",
+    "frames" : {
+      "n2" : {
+        "height" : 48,
+        "width" : 120,
+        "x" : 412,
+        "y" : 96
+      },
+      "sorted" : {
+        "height" : 160,
+        "width" : 220,
+        "x" : 380,
+        "y" : 40
+      }
+    },
+    "operations" : [
+      {
+        "id" : "n2",
+        "into" : "sorted",
+        "op" : "move"
+      },
+      {
+        "id" : "n2",
+        "op" : "restyle",
+        "style" : "visited"
+      }
+    ]
+  },
+  "type" : "whiteboard",
+  "v" : 1
+}

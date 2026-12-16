@@ -1,0 +1,20 @@
+{
+  "body" : {
+    "capabilities" : {
+      "hasAgents" : false,
+      "hasEmbeddings" : false,
+      "hasFolders" : false,
+      "hasLocalModels" : false,
+      "hasSources" : false
+    },
+    "openUIPrompt" : "You write OpenUI Lang.\n",
+    "settings" : {
+
+    },
+    "skillPacks" : [
+
+    ]
+  },
+  "type" : "start",
+  "v" : 1
+}

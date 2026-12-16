@@ -1,0 +1,63 @@
+{
+  "purpose": "The case Tests/Fixtures/tc1 structurally cannot measure. Every one of the seventeen TC1 clips is a single utterance followed by trailing silence, so a fixed-threshold endpointer and a semantic one behave IDENTICALLY on them -- both wait for silence, and the only difference is how long. What justifies a semantic detector is the opposite case: not cutting someone off when they pause mid-sentence to think. These six clips contain a mid-utterance pause, or a matched control that does not.",
+  "generation": {
+    "method": "macOS `say -v Samantha`, with the pause expressed as the speech-synthesis command `[[slnc <ms>]]` rather than punctuation, then `afconvert -f WAVE -d LEI16@16000 -c 1`. Same 16 kHz / mono / 16-bit / single-voice shape as tc1.",
+    "limitation": "READ THIS BEFORE TRUSTING A SCORE ON 01 OR 02. `say` cannot synthesise a hesitation. `[[slnc]]` splices digital silence between two independently synthesised phrases, and each phrase carries the prosody of a COMPLETE utterance -- flat-to-falling, fully articulated final syllable. A human hesitating produces the opposite: a sustained, rising, unresolved final syllable. Smart Turn is an audio model reading prosody as much as words, so on 01 and 02 it is not making a mistake when it scores the first half complete; it is correctly describing audio that genuinely sounds finished. 03 works as intended only because \"the, um,\" is prosodically unfinished even when synthesised. Fixtures recorded from a human speaker would settle 01 and 02, and nothing here should be read as evidence about a real hesitation."
+  },
+  "clips": [
+    {
+      "id": "01-midpause-700ms",
+      "file": "01-midpause-700ms.wav",
+      "text": "What's the status of [700 ms] the build?",
+      "voice": "Samantha",
+      "pauseMs": 700,
+      "intent": "The core case at a pause SHORTER than the 900 ms flat threshold -- the one place the flat threshold gets the right answer for the wrong reason.",
+      "measured": "Smart Turn scored the first half 0.99 complete at 258 ms and split it into two turns. The 900 ms flat threshold would NOT have split it. Semantic endpointing is WORSE here. See the generation limitation above."
+    },
+    {
+      "id": "02-midpause-1500ms",
+      "file": "02-midpause-1500ms.wav",
+      "text": "What's the status of [1500 ms] the build?",
+      "voice": "Samantha",
+      "pauseMs": 1500,
+      "intent": "The same sentence at a pause LONGER than the flat threshold, so both endpointers should split it.",
+      "measured": "Smart Turn 0.99 complete at 256 ms, split. The flat threshold also splits, 644 ms later. Both wrong, one faster."
+    },
+    {
+      "id": "03-midpause-filled",
+      "file": "03-midpause-filled.wav",
+      "text": "Put it in the, um, [1200 ms] downloads folder.",
+      "voice": "Samantha",
+      "pauseMs": 1200,
+      "intent": "Filled pause mid-clause -- prosodically unfinished, which is what a semantic detector is supposed to hear.",
+      "measured": "Smart Turn scored 0.01 incomplete and HELD the turn open through 765 ms of silence, then released it at 0.57 once the sentence was finished. One turn, transcribed whole: \"in the downloads folder\". The 900 ms flat threshold would have cut it in two."
+    },
+    {
+      "id": "04-control-fluent",
+      "file": "04-control-fluent.wav",
+      "text": "What's the status of the build?",
+      "voice": "Samantha",
+      "pauseMs": 0,
+      "intent": "Matched control for 01 and 02 -- same words, no pause. The saving on ordinary fluent speech, from the same session.",
+      "measured": "0.98 complete at 256 ms, one turn, 644 ms of dead air removed."
+    },
+    {
+      "id": "05-trailing-hesitation",
+      "file": "05-trailing-hesitation.wav",
+      "text": "I think that's [1500 ms, no resumption]",
+      "voice": "Samantha",
+      "pauseMs": 1500,
+      "intent": "A hesitation that never resolves. Tests that the 2500 ms ceiling does not strand the speaker waiting for words that are not coming.",
+      "measured": "0.90 complete at 253 ms, ended immediately. Same generation limitation as 01."
+    },
+    {
+      "id": "06-midpause-filled-long",
+      "file": "06-midpause-filled-long.wav",
+      "text": "Put it in the, um, [2200 ms] downloads folder.",
+      "voice": "Samantha",
+      "pauseMs": 2200,
+      "intent": "The demonstration fixture. 03's pause is long enough for Smart Turn to hold but NOT long enough for the 900 ms flat threshold to fire, so the two agree; this one is long enough that they disagree, which is the whole argument on one clip.",
+      "measured": "Smart Turn scored 0.01 incomplete seven times running and held through 1781 ms of silence; the speaker resumed and the sentence was transcribed as ONE turn. The 900 ms flat threshold would have cut it in half 881 ms earlier."
+    }
+  ]
+}

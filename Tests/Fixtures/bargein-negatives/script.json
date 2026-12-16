@@ -1,0 +1,28 @@
+{
+  "generation": {
+    "method": "synthesised with numpy (scripts/generate-bargein-negatives.py)",
+    "note": "Non-speech transients for Task C3's barge-in gate (finding I4). NOT recordings \u2014 see the script's docstring for why a pass here is weak evidence and a failure would have been strong."
+  },
+  "clips": [
+    {
+      "id": "18-door-slam",
+      "file": "18-door-slam.wav",
+      "text": "door slam (synthetic transient, no speech)",
+      "language": "n/a",
+      "voice": "n/a",
+      "expectedTurnEnds": 0,
+      "speechEndMs": 0,
+      "note": "NEGATIVE: contains no speech. BargeInGate must never fire on it."
+    },
+    {
+      "id": "19-keyboard-burst",
+      "file": "19-keyboard-burst.wav",
+      "text": "eight key clicks at ~9/second (synthetic, no speech)",
+      "language": "n/a",
+      "voice": "n/a",
+      "expectedTurnEnds": 0,
+      "speechEndMs": 0,
+      "note": "NEGATIVE: contains no speech. BargeInGate must never fire on it."
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+- The walk of the example on the island plays right after your reply, step by step, with its captions spoken. Do not describe the walk or its steps. Ask no question and offer no choices in this reply: end on a statement.
+- The walk ends on its own closing line: the reason when it was not said yet, the takeaway that returns to the scene, and two concrete offers. Do not say them again in any reply.

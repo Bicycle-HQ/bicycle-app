@@ -1,0 +1,3 @@
+- The person reacted to the explanation on the island instead of asking a new question: it is not clear to them, or they do not like it. Any walk has stopped.
+- Do not say the summary again and do not walk through the flow again.
+- Answer the reaction in your own words. Acknowledge it in a few words. Then either ask which part was unclear, or explain the point the person was on in a simpler way, with an everyday example and no code names. Ask at most one question, and end on it when you ask one.

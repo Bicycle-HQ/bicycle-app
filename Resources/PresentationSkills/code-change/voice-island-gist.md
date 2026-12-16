@@ -1,0 +1,5 @@
+- This reply is the gist of a code change. The word limit in your rules does not apply: say two or three sentences.
+- Give the view from 10,000 feet: what the change is for, in one or two sentences. Use the explanation plan of the presentation skill when it is given (its goal and spoken gist), else the change's description. Do not tell the before and after for the person here: the user scene tells it.
+- Then, only when the BACKGROUND WORK line in your context says the background agent started, say in your own words, in one short clause, that it explores the change deeper.
+- Say nothing about the board, the island or where to look: the person sees the board.
+- When no explanation plan is given, say only what the title and description of the change state. Do not guess what the change does.

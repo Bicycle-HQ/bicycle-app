@@ -1,0 +1,6 @@
+data: {"id":"chatcmpl-2","object":"chat.completion.chunk","created":1757500001,"model":"mercury-2.5","choices":[{"index":0,"delta":{"content":"root = Card([a, b"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-2","object":"chat.completion.chunk","created":1757500001,"model":"mercury-2.5","choices":[{"index":0,"delta":{},"finish_reason":"length"}]}
+
+data: [DONE]
+

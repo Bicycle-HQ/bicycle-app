@@ -1,0 +1,2 @@
+data: {"error":{"message":"model `mercury-9` does not exist","type":"invalid_request_error","code":"model_not_found"}}
+

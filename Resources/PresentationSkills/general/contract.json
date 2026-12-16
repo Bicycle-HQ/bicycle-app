@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bicycle://presentation-skills/general/contract.json",
+  "title": "General answer plan",
+  "description": "The plan of one answer: what the context answers now, the open questions a background agent checks, and the sources. Every field is optional, and an empty object is correct. Write all text in ASD-STE100 Simplified Technical English: one idea in each sentence, 20 words or fewer in a sentence, active voice, simple tenses.",
+  "type": "object",
+  "properties": {
+    "gist": {
+      "description": "The answer in two or three short sentences.",
+      "type": "string"
+    },
+    "sections": {
+      "description": "The parts of the answer, in reading order. Each part has a short title and a body of one to four sentences with the facts found.",
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": { "description": "The name of the part.", "type": "string" },
+          "body": { "description": "The facts of the part.", "type": "string" }
+        },
+        "required": ["title", "body"],
+        "additionalProperties": false
+      }
+    },
+    "open_questions": {
+      "description": "Each question that the context did not answer, and its status. `checking`: an agent checks it now. `answered`: `answer` holds the answer. `unknown`: the agent could not find it. `not checked`: the check stopped first.",
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "properties": {
+          "question": { "description": "The question, in one sentence.", "type": "string" },
+          "status": { "type": "string", "enum": ["checking", "answered", "unknown", "not checked"] },
+          "answer": { "description": "The answer in one or two sentences, when the status is answered.", "type": "string" }
+        },
+        "required": ["question", "status"],
+        "additionalProperties": false
+      }
+    },
+    "sources": {
+      "description": "Each source that was read, and what it says. Include searches that found nothing.",
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": { "type": "string", "enum": ["board", "chat", "memory", "file", "doc", "web", "ticket", "other"] },
+          "ref": { "description": "The path, URL, island or name of the source.", "type": "string" },
+          "says": { "description": "What the source says, in one sentence. Write 'Nothing found' for an empty search.", "type": "string" }
+        },
+        "required": ["kind", "ref", "says"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [],
+  "additionalProperties": true,
+  "x-bicycle": {
+    "description": "How Bicycle presents this skill. Bicycle reads this block. No model gets it.",
+    "prompts": {
+      "done_line": "done-line.md", "author_question_job": "author-question-job.md", "author_question": "author-question.md",
+      "line_could_not_write_up": "line-could-not-write-up.md",
+      "line_whole_picture": "line-whole-picture.md"
+    },
+    "run": {
+      "description": "One agent run of this skill, as Bicycle runs every task: the working card has the title from the brief, the run is done when the agent stops, and the stop is announced. When the run made a change to code (a branch, a commit or a change in the working tree), the change goes to the code-change skill as a new subject.",
+      "title": "{brief}",
+      "done": "agent_stops",
+      "speaks": "announcement",
+      "on_done": {
+        "if": "diff",
+        "present_with": "code-change"
+      }
+    }
+  }
+}

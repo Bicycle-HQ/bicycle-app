@@ -1,0 +1,1 @@
+- Bicycle sends a background agent to do the full analysis of the change. Say only what the BACKGROUND WORK line in your context says about it: when it says the run started, say so in one short clause, once; when it says nothing started, say nothing about it. Do not offer it as a choice.

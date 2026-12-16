@@ -1,0 +1,1275 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bicycle://presentation-skills/read/contract.json",
+  "title": "Read teaching plan",
+  "description": "The plan that reads one source with the reader: a paper, an article or a long document. The opening is visual first: the island shows the source's own figure, or one drawn in the source's terms, and walks one thing through it while the voice speaks; then one line of gist and the questions. The plan opens with the gist, in the source's own order: a scene the reader has seen, the tension (why the usual way falls short, taken from the source with its location), the idea, and a tiny example. Then it gives S. Keshav's pass 1 in plain words: what kind of source it is, the problem and why it matters, how it solves it, what it found and what that means for the opening scene, what it builds on, and its limits. These are written in the plan. Each goes on the island when the reader asks for it, and every layer the deep read filled goes on the island when the deep read finishes. Last come the questions and jobs to ask next. Facts come only from the source, and each claim names where the source makes it. Write all text in ASD-STE100 Simplified Technical English: one idea in each sentence, 20 words or fewer in a sentence, active voice, simple tenses, one term for each thing. Define every term before you use it.",
+  "type": "object",
+  "properties": {
+    "spoken_gist": {
+      "description": "What the voice says first, in three or four plain sentences. First the scene and the tension, in one or two sentences: a situation the person has seen, and why the usual way falls short in it. Then the idea in one sentence. Then the headline finding said in the scene's terms, or the clause about the background read. For example, for a paper on a faster way to train a model: \"Training a large model can take weeks on many machines. Most of that time goes to waiting for the slowest machine. This paper lets the fast machines go on without it. The paper says training finished in about half the time with the same accuracy.\" No term of the source left unexplained. No lists. Never the abstract's own sentences. A likeness only when it maps part for part, and never instead of the scene.",
+      "type": "string",
+      "minLength": 1
+    },
+    "newcomer_gist": {
+      "description": "The first section of the island (`#gist`), before Keshav's pass 1. It opens the way the source's own introduction does: the scene, the tension, the idea, then a tiny example. After it, a newcomer knows why the source exists and can say in their own words what it does. Write it about the shape of the idea, never about one subject. The scene and the tension are not theory, so they come before the example (ruling 2 holds).",
+      "type": "object",
+      "properties": {
+        "scene": {
+          "description": "One sentence that puts the reader in a situation they have seen, where the source's problem shows up. Prefer the source's own motivating example (its introduction, its first figure). When the source has none, use an everyday situation from the reader's world. The scene is an illustration: never say that a named product uses the idea unless the source says so (\"a chat assistant\", not a brand). No term of the source left unexplained.",
+          "type": "string",
+          "minLength": 1
+        },
+        "tension": {
+          "description": "One sentence that says what is slow, broken or wrongly guessed in the scene, and why the usual way does not fix it. Take it from the source's introduction: it is a fact of the source, so `location` names where it comes from. Never invent a tension the source does not state.",
+          "type": "string",
+          "minLength": 1
+        },
+        "plain": {
+          "description": "The idea, in one or two plain sentences that a newcomer could repeat to a friend: what the source does about the tension. Every term of the source is avoided or explained in the same sentence. No numbers, no names of methods, no locations. Never the abstract's own sentences.",
+          "type": "string",
+          "minLength": 1
+        },
+        "picture": {
+          "description": "A tiny concrete example of the central idea. The first island draws it in `#gist` and walks it while the voice speaks, when the source's own figure does not already show the method: a picture appears only while it is walked. It uses the island's existing components: a before/after pair of small Flows (`before`, `after`) with the same node ids for the parts that stay, a small Table (`columns`, `rows`) worked with small values, or one small Flow of three to five parts (`figure`). Real items from the source's field keep their real names (real words, real tokens, real requests, \"client\" and \"server\"); use A, B, C only for parts that have no real name, such as nodes of a graph. Small unsorted numbers when values get compared. The walk ends on the moment where the idea beats the usual way, and names it. Made-up values are said to be made up.",
+          "type": "object",
+          "properties": {
+            "shape": {
+              "type": "string",
+              "enum": [
+                "before-after",
+                "worked-table",
+                "flow"
+              ]
+            },
+            "title": {
+              "description": "The picture's title. It says that this is an example.",
+              "type": "string",
+              "minLength": 1
+            },
+            "before": {
+              "$ref": "#/$defs/flow"
+            },
+            "after": {
+              "$ref": "#/$defs/flow"
+            },
+            "figure": {
+              "$ref": "#/$defs/flow"
+            },
+            "columns": {
+              "description": "For `worked-table`: the column names.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "rows": {
+              "description": "For `worked-table`: three to five rows, each a list of cells in column order.",
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "walk": {
+              "description": "The picture walked in two or three short steps, with its own labels and values. The last step is the key moment: where the idea beats the usual way. Name it.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "shape",
+            "title",
+            "walk"
+          ],
+          "additionalProperties": false
+        },
+        "like": {
+          "description": "Optional. One likeness in the form \"it is like X, except Y\". Write it only when X maps part for part to the idea, and never in place of the scene. Leave it out when no likeness holds.",
+          "type": "string",
+          "minLength": 1
+        },
+        "breaks": {
+          "description": "Where the likeness stops being true, in one sentence. Only with `like`.",
+          "type": "string",
+          "minLength": 1
+        },
+        "location": {
+          "description": "The body sections the gist rests on. First the place the tension comes from (usually the introduction, for example \"§1\" or \"Figure 1\"), then the method section. Not the abstract alone.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scene",
+        "tension",
+        "plain",
+        "picture"
+      ],
+      "additionalProperties": false
+    },
+    "source": {
+      "description": "The source that this plan teaches.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authors": {
+          "type": "string"
+        },
+        "year": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "paper",
+            "article",
+            "doc",
+            "link",
+            "book",
+            "other"
+          ]
+        },
+        "ref": {
+          "description": "The path or the URL of the source, exactly as given.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "title",
+        "kind",
+        "ref"
+      ],
+      "additionalProperties": false
+    },
+    "category": {
+      "description": "Pass 1, category: what kind of source this is.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "The kind, in a few words. For example: a new system, a new method, a measurement study, a benchmark, a proof, a survey, a position paper, a software framework.",
+          "type": "string",
+          "minLength": 1
+        },
+        "why": {
+          "description": "How the source shows that it is this kind, in one sentence.",
+          "type": "string"
+        },
+        "location": {
+          "description": "Where the source shows it, for example the abstract or the contributions list.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "problem": {
+      "description": "Pass 1. The tension, said precisely and with its location: the problem in the source's own terms, the usual way by its name, and why it falls short, each with where the source says it (usually §1). Two or three sentences. Do not repeat the gist's scene sentence: add what the gist left out (the terms, defined on first use, the usual method's name, the location).",
+      "type": "string",
+      "minLength": 1
+    },
+    "big_idea": {
+      "description": "How the source solves the problem, as intuition, in two or three plain sentences.",
+      "type": "string",
+      "minLength": 1
+    },
+    "how_it_works": {
+      "description": "How they solve it, as a figure and a walk. Write it when the method has steps. Use the source's own example or figure when it has one. The caption of the last frame names the key moment: the step where the method does what the usual way could not.",
+      "type": "object",
+      "properties": {
+        "example": {
+          "description": "The example that the walk follows, in one or two sentences.",
+          "type": "string"
+        },
+        "location": {
+          "description": "Where the source shows this mechanism: a section, a figure or a page.",
+          "type": "string",
+          "minLength": 1
+        },
+        "figure": {
+          "$ref": "#/$defs/flow"
+        },
+        "walk": {
+          "description": "Three to six frames that follow the path one thing takes through how_it_works.figure, in order: what comes in, each stage, what comes out, and any step that loops back. Each frame lights at least one node or edge of the figure, and lights the edge when its step passes something along. Captions describe only this sequence, never another one such as training stages. Each id must exist in how_it_works.figure.",
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/frame"
+          }
+        },
+        "equation": {
+          "description": "The equation the method rests on, when it rests on one. The island draws it as math, names each symbol and gives one plain sentence; the voice says only the plain sentence.",
+          "type": "object",
+          "properties": {
+            "label": {
+              "description": "The source's own label for it, for example \"Eq. 3\".",
+              "type": "string"
+            },
+            "latex": {
+              "description": "The equation in LaTeX, copied from the source.",
+              "type": "string",
+              "minLength": 1
+            },
+            "symbols": {
+              "description": "Each symbol of the equation a newcomer would not know: `term` is the symbol in LaTeX, `meaning` is what it is in a few plain words. In the order the equation uses them.",
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/term"
+              }
+            },
+            "plain": {
+              "description": "One sentence in everyday words that says what the equation computes or claims, with no symbols.",
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "latex",
+            "symbols",
+            "plain"
+          ],
+          "additionalProperties": false
+        },
+        "sequence": {
+          "description": "Optional. Write it only when the method is an exchange between parties: a protocol, a handshake, a client and a server that trade messages. The island draws it as a Sequence in place of the figure. Still write the figure and the walk: each participant id is a node id of the figure, and each message is an edge of the figure.",
+          "type": "object",
+          "properties": {
+            "participants": {
+              "type": "array",
+              "minItems": 2,
+              "description": "The parties, left to right in the order of the first message, with the source's own names.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "id",
+                  "label"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "messages": {
+              "type": "array",
+              "minItems": 1,
+              "description": "The messages, in the order they happen, with the source's own names.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "to": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "duration": {
+                    "type": "string",
+                    "description": "How long the receiver then works or waits, with its unit, only when the source states it. Else \"\"."
+                  }
+                },
+                "required": [
+                  "from",
+                  "to",
+                  "label",
+                  "duration"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "participants",
+            "messages"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "location",
+        "figure",
+        "walk"
+      ],
+      "additionalProperties": false
+    },
+    "trace": {
+      "type": "object",
+      "description": "Optional. Write it only when the source gives times of its parts on one clock: a latency breakdown, a timing table, a trace figure. The island draws it as a Timeline in #how-it-works.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "What the timeline shows, in a few words."
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The unit of the shared clock, for example \"ms\", \"s\" or \"min after 09:00\"."
+        },
+        "lanes": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The parts that work, top to bottom: a service, a thread, a worker or a person.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "spans": {
+          "type": "array",
+          "description": "Each piece of work: its lane, its label, and its start and its end on the shared clock.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "lane": {
+                "type": "string",
+                "minLength": 1,
+                "description": "One name of `lanes`."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "start": {
+                "type": ["number", "string"],
+                "description": "A number on the shared clock, or a clock time as the source writes it (\"15:56:37\", an ISO date-time)."
+              },
+              "end": {
+                "type": ["number", "string"],
+                "description": "A number on the shared clock, or a clock time as the source writes it (\"15:56:37\", an ISO date-time). Leave it out for a run that is still running."
+              }
+            },
+            "required": [
+              "lane",
+              "label",
+              "start"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "events": {
+          "type": "array",
+          "description": "Each moment with no length: a deploy, a config change, an alert, a call, a wait or an error.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "lane": {
+                "type": "string",
+                "description": "One name of `lanes`, or \"\" for an event of the whole system."
+              },
+              "at": {
+                "type": ["number", "string"],
+                "description": "A number on the shared clock, or a clock time as the source writes it."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "deploy",
+                  "config",
+                  "alert",
+                  "call",
+                  "wait",
+                  "error",
+                  "neutral"
+                ]
+              }
+            },
+            "required": [
+              "lane",
+              "at",
+              "label",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The place in the source where the numbers are: a table, a figure or a section, for example \"Table 2\". Numbers come only from it. Copy each number exactly. Never invent a number, never fill a gap between two points, and never write an illustrative curve."
+        }
+      },
+      "required": [
+        "unit",
+        "lanes",
+        "spans",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "claims": {
+      "description": "Pass 1. What the source found: each claim, with its evidence and its location. The claim that answers the tension comes first: the headline result, located in the body, not the abstract.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "claim": {
+            "description": "The claim, in one sentence, in plain words.",
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "description": "What supports the claim: the experiment, the data or the proof. Give each number its meaning: what was measured, against what, on which data.",
+            "type": "string",
+            "minLength": 1
+          },
+          "location": {
+            "description": "Where the source makes the claim: a section, a figure, a table, a page or a short quote. Required.",
+            "type": "string",
+            "minLength": 1
+          },
+          "strength": {
+            "description": "How well the evidence supports the claim. `strong`: direct evidence. `partial`: some evidence, with gaps. `stated`: the source states it with no evidence.",
+            "type": "string",
+            "enum": [
+              "strong",
+              "partial",
+              "stated"
+            ]
+          }
+        },
+        "required": [
+          "claim",
+          "evidence",
+          "location",
+          "strength"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "results": {
+      "type": "object",
+      "description": "Optional. Write it only when the source gives a table or a figure of results that a claim cites: a number measured across an input that varies, or methods side by side. The island draws it as a Chart in #claims.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the chart shows, in a few words."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "line",
+            "bar",
+            "scatter",
+            "area"
+          ],
+          "description": "`line` for a number over an ordered input, `bar` for a few named cases side by side, `scatter` for many separate measurements, `area` for a total that builds up."
+        },
+        "x": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "type": "string",
+              "description": "The unit, or \"\" for a count or a name."
+            }
+          },
+          "required": [
+            "label",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        "y": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "type": "string",
+              "description": "The unit, or \"\" for a count or a name."
+            }
+          },
+          "required": [
+            "label",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        "series": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Each named run, with its points.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "points": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": [
+                        "number",
+                        "string"
+                      ],
+                      "description": "A number, or the name of a case on a bar chart."
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "name",
+              "points"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "marks": {
+          "type": "array",
+          "description": "Reference marks that the material gives: a target, a limit or the old value. Leave it empty when the material gives none.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "axis": {
+                "type": "string",
+                "enum": [
+                  "x",
+                  "y"
+                ]
+              },
+              "value": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "label",
+              "axis",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The place in the source where the numbers are: a table, a figure or a section, for example \"Table 2\". Numbers come only from it. Copy each number exactly. Never invent a number, never fill a gap between two points, and never write an illustrative curve."
+        }
+      },
+      "required": [
+        "kind",
+        "x",
+        "y",
+        "series",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "back_to_scene": {
+      "description": "Back to the scene: one sentence, after the claims, that says what the headline claim means in the gist's opening scene. It restates a located claim and adds no new fact. For example, for a paper on faster training: \"So the team in the opening could train in half the time, and the slow machine no longer holds everyone back.\"",
+      "type": "string",
+      "minLength": 1
+    },
+    "builds_on": {
+      "description": "Pass 1, context: the earlier work and the ideas that the source builds on, most important first. Three to six items.",
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "properties": {
+          "work": {
+            "description": "The earlier work or the idea, by name.",
+            "type": "string",
+            "minLength": 1
+          },
+          "what": {
+            "description": "What it is and what the source takes from it, in one or two plain sentences.",
+            "type": "string",
+            "minLength": 1
+          },
+          "location": {
+            "description": "Where the source cites or uses it, for example the related work section or a reference number.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "work",
+          "what"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "weak_spots": {
+      "description": "Pass 1, correctness: the limits, the assumptions, and what the source did not test. When the source gives one, include the case where the usual way still wins, or where the opening scene stops fitting.",
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "assumption",
+              "limit",
+              "not-tested"
+            ]
+          },
+          "text": {
+            "description": "The weak spot, in one or two sentences.",
+            "type": "string",
+            "minLength": 1
+          },
+          "location": {
+            "description": "Where the source states it, when it does. Use \"\" when the source does not.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "questions": {
+      "description": "What the reader might do next, written from this source: four to seven items. Two to four are jobs: an actionable job with a clear output, which a background agent does with search and outside papers, for example \"Build a five-paper reading path around this work\", \"Turn this paper into a reproduction checklist\", \"Chart the main results against the strongest baselines\" or \"Compare this with the strongest competing approach\". Each job names this source's real competitor, baseline or result when the source names one. Two or three are short newcomer questions: one idea each, in plain words, such as \"Why is a rotation enough?\", \"What breaks if the two views differ?\" or \"Is this like CLIP?\". When the source answers it, one newcomer question is the obvious-way question, \"Why not just ...?\", about the usual way the tension names.",
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "description": "The item, as the reader would say it aloud. A newcomer question has one idea, plain words and 12 words or fewer. It never joins two questions with \"and\". At most one newcomer question names a section number. A job is one job with a clear output, in 15 words or fewer, and it names a real part, result, baseline or competitor of this source.",
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "description": "`question`: a newcomer question, answered from the source on the same island. `job`: work that needs search, outside papers or background research; a background agent does it, and its result lands on the same island.",
+            "type": "string",
+            "enum": [
+              "question",
+              "job"
+            ]
+          },
+          "layer": {
+            "description": "The layer that answers it. `pass-2`: the argument and the evidence in detail. `pass-3`: the argument rebuilt and each assumption challenged. `code`: the method as pseudocode, walked line by line. `agent`: a job for a background agent.",
+            "type": "string",
+            "enum": [
+              "pass-2",
+              "pass-3",
+              "code",
+              "agent"
+            ]
+          }
+        },
+        "required": [
+          "question",
+          "kind",
+          "layer"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "terms": {
+      "description": "Full depth. The source's own words, each defined once, in the order of first use.",
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "properties": {
+          "term": {
+            "type": "string"
+          },
+          "meaning": {
+            "description": "What it means, in one plain sentence.",
+            "type": "string"
+          },
+          "location": {
+            "description": "Where the source defines or first uses it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "term",
+          "meaning"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "pass_2": {
+      "description": "Pass 2, the argument. The deep run writes it after it reads the whole source. The island shows it when the reader asks, and when the deep read finishes.",
+      "type": "object",
+      "properties": {
+        "argument": {
+          "description": "The main argument, one step for each item, in order.",
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": {
+                "description": "One step of the argument, in one or two sentences.",
+                "type": "string",
+                "minLength": 1
+              },
+              "location": {
+                "description": "Where the source makes this step.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "step"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "figures": {
+          "description": "Each key figure or table: what it measures, against what, and what it shows.",
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "properties": {
+              "figure": {
+                "description": "The figure or table, as the source names it.",
+                "type": "string",
+                "minLength": 1
+              },
+              "shows": {
+                "description": "What it measures, against what, on which data, and what it shows, in one to three sentences.",
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "figure",
+              "shows"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "main_idea": {
+          "description": "The main idea with the evidence for it, in two or three sentences.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "pass_3": {
+      "description": "Pass 3, the rebuild. The deep run writes it last. The island shows it when the reader asks, and when the deep read finishes.",
+      "type": "object",
+      "properties": {
+        "rebuilt": {
+          "description": "The argument rebuilt from the same assumptions, in two to four sentences. Say where your version differs from the source.",
+          "type": "string"
+        },
+        "assumptions": {
+          "description": "Each assumption the argument needs, and what happens when it is false.",
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "properties": {
+              "assumption": {
+                "type": "string",
+                "minLength": 1
+              },
+              "if_false": {
+                "description": "What happens to the result when the assumption is false.",
+                "type": "string",
+                "minLength": 1
+              },
+              "location": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "assumption",
+              "if_false"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "not_tested": {
+          "description": "What the source did not test, and the experiment that would test it.",
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "properties": {
+              "gap": {
+                "type": "string",
+                "minLength": 1
+              },
+              "test": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "gap",
+              "test"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "future": {
+          "description": "Ideas for future work.",
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "not_verified": {
+      "description": "Each part of the source that you could not read, and each fact that you could not check.",
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "spoken_gist",
+    "source",
+    "category",
+    "problem",
+    "big_idea",
+    "claims",
+    "questions"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "term": {
+      "type": "object",
+      "properties": {
+        "term": {
+          "type": "string"
+        },
+        "meaning": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "term",
+        "meaning"
+      ],
+      "additionalProperties": false
+    },
+    "flow": {
+      "description": "A figure of parts and the connections between them.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              },
+              "shape": {
+                "description": "Optional. The flowchart shape, only when the method branches on a check: `start` for the first step, `end` for each last step, `decision` for a check (its label is the question), `store` for a place that a step reads or writes, `box` for an action.",
+                "type": "string",
+                "enum": [
+                  "start",
+                  "end",
+                  "decision",
+                  "store",
+                  "box"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "carries": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "carries"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "title",
+        "nodes",
+        "edges"
+      ],
+      "additionalProperties": false
+    },
+    "frame": {
+      "description": "One step of a walk. It matches the island's Frame(caption, litNodes, litEdges, readout, carries).",
+      "type": "object",
+      "properties": {
+        "caption": {
+          "description": "One plain sentence about this step only: what happens there and why it matters. Use only defined terms.",
+          "type": "string",
+          "minLength": 1
+        },
+        "lit_nodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "lit_edges": {
+          "description": "Each edge as \"from>to\".",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "readout": {
+          "description": "What is in flight at this step, as data, for example \"step 2 of 4 · a parsed query\". Use \"\" when there is none.",
+          "type": "string"
+        },
+        "carries": {
+          "description": "The thing in flight, as data. Use \"\" when nothing moves.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "caption",
+        "lit_nodes",
+        "lit_edges",
+        "carries"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "x-bicycle": {
+    "description": "How Bicycle presents this plan. Bicycle reads this block. No model gets it.",
+    "walk": "how-it-works",
+    "layers": [
+      "kind",
+      "problem",
+      "how-it-works",
+      "claims",
+      "builds-on",
+      "weak-spots",
+      "pass-2",
+      "pass-3",
+      "math",
+      "apply",
+      "plan",
+      "check",
+      "code"
+    ],
+    "sections": {
+      "gist": "The gist",
+      "kind": "What kind of paper this is",
+      "problem": "The problem, and why it matters",
+      "how-it-works": "How they solve it",
+      "claims": "What they found",
+      "builds-on": "What it builds on",
+      "weak-spots": "The limits",
+      "questions": "Questions you might ask",
+      "pass-2": "Pass 2: the argument and the evidence",
+      "pass-3": "Pass 3: the argument rebuilt, each assumption challenged",
+      "apply": "How to use it here",
+      "plan": "A plan to use it",
+      "check": "What to check first"
+    },
+    "fields": {
+      "newcomer_gist": "gist",
+      "category": "kind",
+      "problem": "problem",
+      "big_idea": "how-it-works",
+      "how_it_works": "how-it-works",
+      "claims": "claims",
+      "back_to_scene": "claims",
+      "builds_on": "builds-on",
+      "weak_spots": "weak-spots",
+      "questions": "questions",
+      "pass_2": "pass-2",
+      "pass_3": "pass-3",
+      "trace": "how-it-works",
+      "results": "claims"
+    },
+    "quick_sources": [
+      "source"
+    ],
+    "deep_target": "same-island",
+    "milestones": {
+      "how_it_works": "The deep read found the steps of the method in the source. Say in one line that a walk of how it works is ready when the person asks.",
+      "claims": "The deep read found the claims and where the source makes each one. Say the strongest claim and its evidence in one line.",
+      "pass_2": "The deep read finished pass 2: the argument and the key figures. Say in one line that pass 2 is ready when the person asks.",
+      "pass_3": "The deep read finished pass 3: each assumption challenged. Say in one line that pass 3 is ready when the person asks."
+    },
+    "offers": [
+      {
+        "id": "kind",
+        "says": "What kind of source this is, and why.",
+        "action": "section",
+        "section": "kind"
+      },
+      {
+        "id": "problem",
+        "says": "The problem the source solves, the usual way by name, and why it falls short.",
+        "action": "section",
+        "section": "problem"
+      },
+      {
+        "id": "how-it-works",
+        "says": "How the source solves the problem, as intuition, with the one equation the method rests on.",
+        "action": "section",
+        "section": "how-it-works"
+      },
+      {
+        "id": "claims",
+        "says": "What the source found, each claim with its evidence and where the source makes it.",
+        "action": "section",
+        "section": "claims"
+      },
+      {
+        "id": "builds-on",
+        "says": "The earlier work and the ideas the source builds on.",
+        "action": "section",
+        "section": "builds-on"
+      },
+      {
+        "id": "weak-spots",
+        "says": "The limits of the source, as it states them.",
+        "action": "section",
+        "section": "weak-spots"
+      },
+      {
+        "id": "pass-2",
+        "says": "Pass 2: the argument step by step, and what each key figure and table shows.",
+        "action": "section",
+        "section": "pass-2"
+      },
+      {
+        "id": "pass-3",
+        "says": "Pass 3: rebuild the argument and challenge each assumption.",
+        "action": "section",
+        "section": "pass-3"
+      },
+      {
+        "id": "walk",
+        "says": "Walk through how it works, or through a proof, on the whiteboard: a tiny example first, then each step moves what it changes.",
+        "action": "walk",
+        "needs": "how_it_works"
+      },
+      {
+        "id": "apply",
+        "says": "How to use this idea in your own work: what it needs, what it gives, and where it would go.",
+        "action": "section",
+        "section": "apply"
+      },
+      {
+        "id": "plan",
+        "says": "A plan to use it: three to seven small steps, each tied to the source's recipe.",
+        "action": "section",
+        "section": "plan"
+      },
+      {
+        "id": "check",
+        "says": "What to check before trusting it: what the source did not test, and a skeptic's questions.",
+        "action": "section",
+        "section": "check"
+      },
+      {
+        "id": "build",
+        "says": "Hand the plan to an agent to build it. Ask the person first; the agent starts only on a yes.",
+        "action": "ask",
+        "needs": "how_it_works"
+      },
+      {
+        "id": "learn",
+        "says": "Learn one idea that the source builds on, from scratch, then come back.",
+        "action": "hand-off",
+        "skill": "learn"
+      }
+    ],
+    "first_pass": [
+      "gist",
+      "questions"
+    ],
+    "prompts": {
+      "example": "whiteboard-walk.md",
+      "voice": "voice.md",
+      "island": "island.md",
+      "voice_island_gist": "voice-island-gist.md",
+      "voice_nudge": "voice-nudge.md",
+      "voice_deeper_check": "voice-deeper-check.md",
+      "voice_opening": "voice-opening.md",
+      "deep_brief": "deep-brief.md",
+      "whiteboard_walk": "whiteboard-walk.md",
+      "voice_walk": "voice-walk.md"
+    },
+    "voice": {
+      "description": "Which plan fields the voice gets, and with which label.",
+      "spoken_gist": "spoken_gist",
+      "spoken_gist_label": "Spoken gist (say this first, in your own words: the scene and its tension, the idea, then the headline finding in the scene's terms)",
+      "gist": [
+        {
+          "label": "Source",
+          "field": "source.title"
+        },
+        {
+          "label": "The scene",
+          "field": "newcomer_gist.scene"
+        },
+        {
+          "label": "Why the usual way falls short",
+          "field": "newcomer_gist.tension"
+        },
+        {
+          "label": "The idea in plain words",
+          "field": "newcomer_gist.plain"
+        },
+        {
+          "label": "It is like (optional; use it only when it maps part for part)",
+          "field": "newcomer_gist.like"
+        },
+        {
+          "label": "Where the likeness breaks",
+          "field": "newcomer_gist.breaks"
+        },
+        {
+          "label": "What kind of source",
+          "field": "category.kind"
+        },
+        {
+          "label": "The problem",
+          "field": "problem"
+        },
+        {
+          "label": "How they solve it",
+          "field": "big_idea"
+        },
+        {
+          "label": "Back to the scene (the headline finding in the scene's terms)",
+          "field": "back_to_scene"
+        }
+      ],
+      "lists": [
+        {
+          "label": "Claims, strongest first",
+          "field": "claims",
+          "name": "claim",
+          "detail": "location",
+          "limit": 4
+        },
+        {
+          "label": "What it builds on",
+          "field": "builds_on",
+          "name": "work",
+          "detail": "what",
+          "limit": 4
+        },
+        {
+          "label": "Limits",
+          "field": "weak_spots",
+          "name": "kind",
+          "detail": "text",
+          "limit": 3
+        },
+        {
+          "label": "Questions and jobs on the island (the reader picks one; a job goes to a background agent)",
+          "field": "questions",
+          "name": "question",
+          "detail": "layer",
+          "limit": 7
+        }
+      ],
+      "walk": {
+        "frames": "how_it_works.walk",
+        "caption": "caption",
+        "label": "Walk of the main mechanism, one line for each frame of the #how-it-works loop"
+      },
+      "ways_deeper_label": "Ways deeper the reader can ask for (each question on the island leads to one)",
+      "unchecked": "not_verified"
+    },
+    "run": {
+      "description": "The deep read runs in the board's agent harness (deep_runner: agent): it reads the source and fills the plan one field at a time. When it finishes, Bicycle adds each layer it filled to the island as its own section, before the questions. It speaks only its milestones and one closing line, and it stops after 180 seconds.",
+      "title": "Reading {subject}",
+      "phases": [
+        "Reading the source"
+      ],
+      "done": "agent_stops",
+      "speaks": "announcement"
+    },
+    "lands_on": "questions",
+    "opening_walk": "gist",
+    "gist_sentences": 4,
+    "deep_runner": "agent",
+    "stored_answers": true,
+    "walk_place": "whiteboard",
+    "job_label": "Send to agent"
+  }
+}

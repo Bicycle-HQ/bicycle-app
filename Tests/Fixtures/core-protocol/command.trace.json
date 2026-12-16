@@ -1,0 +1,10 @@
+{
+  "body" : {
+    "lines" : [
+      "turn 4 start",
+      "turn 4 spoke"
+    ]
+  },
+  "type" : "trace",
+  "v" : 1
+}

@@ -1,0 +1,1 @@
+- A walk of the flow on the island plays right after your reply, step by step, with its captions spoken. Do not describe the walk. Ask no question and offer no choices in this reply: end on a statement.

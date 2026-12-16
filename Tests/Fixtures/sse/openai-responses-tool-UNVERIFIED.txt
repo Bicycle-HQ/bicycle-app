@@ -1,0 +1,54 @@
+: UNVERIFIED FIXTURE — hand-written, not recorded.
+: There is no OpenAI credential on this machine (only CLAUDE_CODE_OAUTH_TOKEN),
+: so this cannot be captured the way Tests/Fixtures/sse/anthropic-*.txt was.
+: This encodes a BELIEF about the OpenAI Responses streaming shape, from
+: published docs, not a shape anyone has looked at against the real API.
+: Arguments are fragmented across several deltas deliberately, mirroring the
+: real Anthropic capture's partial_json fragmentation, because that fragment
+: pattern is the whole reason accumulation exists on the Anthropic side —
+: this exercises the same discipline on this path even though the exact
+: fragment boundaries are invented, not observed.
+: See VoiceStreamTests.openAIResponsesToolCallParsesHandWrittenFixture_UNVERIFIED
+: and .superpowers/sdd/2026-08-21-voi-21-hands-free-conversation/task-B4-brief.md.
+
+event: response.created
+data: {"type":"response.created","response":{"id":"resp_2","status":"in_progress"}}
+
+event: response.output_item.added
+data: {"type":"response.output_item.added","output_index":0,"item":{"id":"msg_1","type":"message","status":"in_progress","role":"assistant","content":[]}}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","item_id":"msg_1","output_index":0,"content_index":0,"delta":"I'll dispatch that."}
+
+event: ping
+data: {"type":"ping"}
+
+event: response.output_text.done
+data: {"type":"response.output_text.done","item_id":"msg_1","output_index":0,"content_index":0,"text":"I'll dispatch that."}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","output_index":0,"item":{"id":"msg_1","type":"message","status":"completed","role":"assistant","content":[{"type":"output_text","text":"I'll dispatch that."}]}}
+
+event: response.output_item.added
+data: {"type":"response.output_item.added","output_index":1,"item":{"id":"fc_1","type":"function_call","status":"in_progress","call_id":"call_1","name":"send_to_session","arguments":""}}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","item_id":"fc_1","output_index":1,"delta":"{\"brief"}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","item_id":"fc_1","output_index":1,"delta":"\": \"add a "}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","item_id":"fc_1","output_index":1,"delta":"regression test"}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","item_id":"fc_1","output_index":1,"delta":" for the empty-file case\"}"}
+
+event: response.function_call_arguments.done
+data: {"type":"response.function_call_arguments.done","item_id":"fc_1","output_index":1,"arguments":"{\"brief\": \"add a regression test for the empty-file case\"}"}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","output_index":1,"item":{"id":"fc_1","type":"function_call","status":"completed","call_id":"call_1","name":"send_to_session","arguments":"{\"brief\": \"add a regression test for the empty-file case\"}"}}
+
+event: response.completed
+data: {"type":"response.completed","response":{"id":"resp_2","status":"completed"}}

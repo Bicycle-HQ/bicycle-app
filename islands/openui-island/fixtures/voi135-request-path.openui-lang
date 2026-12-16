@@ -1,0 +1,35 @@
+# A hand-run fixture for VOI-135 — R2 of the explanation ladder.
+#
+# Seven layers of one web request, drawn ONCE as a Flow and then played frame
+# by frame by a Loop. The figure is not in `root`: it is listed in the loop's
+# figure array, and the loop is what the card holds.
+#
+# Nothing moves until the speaker button is pressed. Each frame lights the one
+# hop it is talking about, says one sentence about it, and reads the clock
+# beside that sentence — so the reader watches the 48 ms accumulate rather
+# than being told the total at the end.
+
+header = CardHeader("Where the 48 ms goes", "One request, from the address bar to the row that answers it.")
+browser = FlowNode("browser", "Browser", "the address bar")
+dns = FlowNode("dns", "DNS", "name into address")
+cdn = FlowNode("cdn", "CDN edge", "nearest point of presence")
+lb = FlowNode("lb", "Load balancer", "picks a healthy gateway")
+gw = FlowNode("gw", "API gateway", "auth, then routing")
+cache = FlowNode("cache", "Cache", "keyed by the query")
+db = FlowNode("db", "Database", "the row itself")
+h1 = FlowEdge("browser", "dns", "the hostname")
+h2 = FlowEdge("dns", "cdn", "an address to dial")
+h3 = FlowEdge("cdn", "lb", "the miss, passed inward")
+h4 = FlowEdge("lb", "gw", "the request and its token")
+h5 = FlowEdge("gw", "cache", "the query key")
+h6 = FlowEdge("cache", "db", "the miss, as SQL")
+path = Flow([browser, dns, cdn, lb, gw, cache, db], [h1, h2, h3, h4, h5, h6], "One request, end to end")
+r1 = Frame("The browser has a name, not an address.", ["browser"], [], "t = 0 ms")
+r2 = Frame("DNS answers with the address to dial.", ["dns"], ["browser>dns"], "t = 4 ms")
+r3 = Frame("The nearest edge takes the call, and misses.", ["cdn"], ["dns>cdn"], "t = 9 ms")
+r4 = Frame("The balancer picks a gateway that is healthy.", ["lb"], ["cdn>lb"], "t = 12 ms")
+r5 = Frame("The gateway checks the token before anything reads.", ["gw"], ["lb>gw"], "t = 18 ms")
+r6 = Frame("The cache is asked for this exact query, and does not have it.", ["cache"], ["gw>cache"], "t = 31 ms")
+r7 = Frame("The database reads the row. That last hop is most of the 48 ms.", ["db"], ["cache>db"], "t = 48 ms")
+loop = Loop("Where the time goes", [path], [r1, r2, r3, r4, r5, r6, r7])
+root = Card([header, loop])

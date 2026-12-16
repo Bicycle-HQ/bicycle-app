@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Excalidraw Island</title>
+    <!--
+      Excalidraw fetches its canvas-text fonts (Virgil, Excalifont, Comic
+      Shanns, Nunito, Lilita One, Cascadia Code, Liberation Sans, Xiaolai)
+      lazily at runtime, resolved against `window.EXCALIDRAW_ASSET_PATH`.
+      Left unset, it falls back to a CDN (https://esm.sh/@excalidraw/...) --
+      see node_modules/@excalidraw/excalidraw/README.md "Self-hosting fonts",
+      verified against @excalidraw/excalidraw@0.18.1.
+
+      We ship every font family the package defines (copied from
+      dist/prod/fonts into public/fonts, ~13MB) under `./fonts/` next to this
+      file, so every local lookup succeeds and the CDN fallback URL that's
+      baked into the package's own font-loader (unconditionally, as a last
+      resort `src` after any locally-configured path) is never reached. This
+      MUST be set before the app bundle below runs -- hence a plain
+      (non-module, non-deferred) script tag ahead of it.
+    -->
+    <!--
+      An absolute URL, resolved here against this page: Excalidraw resolves a
+      path starting "./" or "/" against `location.origin`, not the page, so
+      "./" asked for `<origin>/fonts/…` (a 404 on the islands origin, where
+      this page lives under /excalidraw/, and `file:///fonts/…` in WKWebView).
+    -->
+    <script>
+      window.EXCALIDRAW_ASSET_PATH = new URL("./", window.location.href).href;
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

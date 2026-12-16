@@ -1,0 +1,18 @@
+{
+  "body" : {
+    "boardID" : "6B1F4E2A-0C3D-4E5F-8A9B-1C2D3E4F5A6B",
+    "history" : [
+      {
+        "role" : "user",
+        "text" : "How does TCP open a connection?"
+      },
+      {
+        "role" : "assistant",
+        "text" : "With a three-way handshake: SYN, SYN-ACK, ACK."
+      }
+    ],
+    "title" : "TCP handshake"
+  },
+  "type" : "boardOpened",
+  "v" : 1
+}

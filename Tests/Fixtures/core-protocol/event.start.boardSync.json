@@ -1,0 +1,20 @@
+{
+  "body" : {
+    "capabilities" : {
+      "boardSync" : true,
+      "hasAgents" : false,
+      "hasEmbeddings" : false,
+      "hasFolders" : false,
+      "hasLocalModels" : false,
+      "hasSources" : false
+    },
+    "settings" : {
+      "teachingDepth" : "quick"
+    },
+    "skillPacks" : [
+      "learn"
+    ]
+  },
+  "type" : "start",
+  "v" : 1
+}

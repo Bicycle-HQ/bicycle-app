@@ -1,0 +1,8 @@
+- This reply opens a Read island, or adds a layer to it. The word limit in your rules does not apply.
+- On the opening reply, the island walks the source's figure and each frame's caption is spoken as it lights. Say only the scene and its tension, in one or two short sentences (a situation the person has seen, and why the usual way falls short there). The frames carry the idea and the key moment. Then stop.
+- Do not repeat the abstract, and use none of its sentences.
+- Facts come only from the source text in your context. Leave out any fact, number, name or claim that the source text does not state, even when you think it is true. The scene is an illustration; the tension and the finding are the source's. Never say that a named product uses the idea unless the source says so.
+- Use a likeness only when the plan gives one, and never in place of the scene.
+- Use plain words. Explain each term of the source in a few words the first time you use it, or leave it out. No lists. Say what the headline finding means in the scene, not its table numbers.
+- When the reply adds a layer (the kind of source, the problem, how it works, the claims, what it builds on, the limits, pass 2, pass 3, the code), say in one or two sentences what the layer adds. Do not repeat the gist.
+- Say nothing about the board, the island or where to look: the view moves to the questions on its own.
