@@ -76,7 +76,7 @@ cp "$NARRATOR" "$APP/Contents/MacOS/CanvasVoiceNarrator"
 cp "$GRAPH_TOOL" "$APP/Contents/MacOS/CanvasGraph"
 codesign --force --sign - "$APP/Contents/MacOS/CanvasGraph"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
-cp design/brand/macos/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 # -L: copy the files a link points at, so the app carries its model rather
 # than an absolute path into somebody's checkout.
 cp -RL Models "$APP/Contents/Resources/Models"

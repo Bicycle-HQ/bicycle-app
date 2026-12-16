@@ -28,7 +28,7 @@ APP="${1%/}"
 OUT="$2"
 VOLNAME="${3:-Bicycle}"
 BACKGROUND="$ROOT/Resources/dmg/background.tiff"
-ICON="$ROOT/design/brand/macos/AppIcon.icns"
+ICON="$ROOT/Resources/AppIcon.icns"
 
 [ -d "$APP" ] || fail "$APP is not a directory"
 [ -f "$BACKGROUND" ] || fail "$BACKGROUND not found; run swift scripts/make-dmg-background.swift"
