@@ -133,10 +133,10 @@ The app reads no other provider key. If a developer's `.env` also holds keys for
 RunPod, Cerebras, Inception, OpenRouter, Porkbun, Grafana, Moss or Orthogonal,
 those are for the Saral backend and its deployment, not for the app.
 
-### Pointing the app at your own Saral backend (developers)
+### Pointing the app at your own Bicycle backend (developers)
 
 Set `SARAL_BASE_URL` (in the environment or the `.env` of the folder you launch
-from) to use a Saral backend running on your machine, for example a
+from) to use a Bicycle backend running on your machine, for example a
 local URL. Without it the app uses the hosted gateway.
 `CANVAS_TRACE=1` turns on the trace log.
 
