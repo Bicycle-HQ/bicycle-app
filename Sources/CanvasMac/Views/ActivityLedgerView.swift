@@ -144,9 +144,13 @@ struct ActivityLedgerView: View {
     private var contextRow: some View {
         switch model.manager.contextState(for: boardID) {
         case .ready:
-            // A quiet line, no spinner: nothing here is waited for.
+            // A quiet line; a small spinner while the project is still read.
             if let line = model.manager.kbLine(for: boardID) ?? model.manager.boardIndexLine(for: boardID) {
                 HStack(alignment: .firstTextBaseline, spacing: Space.md) {
+                    if model.manager.isReadingRepo(for: boardID) {
+                        ProgressView()
+                            .controlSize(.small)
+                    }
                     Text(line)
                         .font(Typography.label)
                         .foregroundStyle(.secondary)
