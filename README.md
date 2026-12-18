@@ -1,6 +1,10 @@
 <!-- Canvas is a voice-first macOS workspace that turns spoken requests into interactive board reports. -->
 # Canvas — macOS (skateboard stage)
 
+[![Discord](https://img.shields.io/badge/Discord-join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/YtxuUpXxA)
+
+Questions, bugs or ideas? Join us on [Discord](https://discord.gg/YtxuUpXxA).
+
 A SwiftUI app that does exactly three things:
 
 1. **Lists** the Claude Code sessions running on this machine.
