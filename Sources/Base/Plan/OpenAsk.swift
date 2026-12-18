@@ -154,7 +154,9 @@ extension Decide.OfferKind {
         case .decideFork: return yesNo("Help me decide", "Not now")
         case .sendLoopBrief: return yesNo("Send the brief", "Not yet")
         case .dropLoopForWork: return yesNo("Start this", "Keep current")
-        case let .choosePart(_, options, _, _), let .waysDeeper(_, options, _): return choose(options)
+        case let .choosePart(_, options, _, _): return choose(options)
+        // A pack can offer a dozen ways deeper; the person can still say any of them.
+        case let .waysDeeper(_, options, _): return choose(Array(options.prefix(Self.waysDeeperButtons)))
         case let .agentQuestion(question): return choose(question.options)
         case .brainstormOrOneShot:
             return choose([JevAnswers.Option(key: "brainstorm", label: "Brainstorm"),
@@ -167,6 +169,9 @@ extension Decide.OfferKind {
         case .askTask, .route, .guide: return []
         }
     }
+
+    /// The most buttons a ways-deeper offer shows.
+    static let waysDeeperButtons = 3
 
     private static func spoken(_ key: String) -> String {
         let words = key.replacingOccurrences(of: "_", with: " ")

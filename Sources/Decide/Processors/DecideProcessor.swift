@@ -325,7 +325,11 @@ public actor DecideProcessor {
     static func waysDeeperOptions(_ board: Decide.BoardState) -> [JevAnswers.Option] {
         guard let held = board.skillIsland,
               let skill = PresentationSkillRegistry.shared.skill(held.skill) else { return [] }
-        return skill.presentation.offers.filter { $0.action != "steps" || !held.changeSteps.isEmpty }
+        // Every option stays, so Jev can still match a reply to any of them. Layers not drawn yet come first,
+        // in contract order, because the buttons show only the first few.
+        let offers = skill.presentation.offers.filter { $0.action != "steps" || !held.changeSteps.isEmpty }
+        let drawn = { (offer: PresentationSkill.Presentation.Offer) in offer.section.map(held.drawn.contains) ?? false }
+        return (offers.filter { !drawn($0) } + offers.filter(drawn))
             .map { JevAnswers.Option(key: $0.id, label: $0.says) }
     }
 
